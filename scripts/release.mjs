@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
@@ -69,4 +70,9 @@ const manifest = JSON.stringify({ version, platforms }, null, 2) + "\n";
 writeFileSync(join(out, "latest.json"), manifest);
 mkdirSync(join(out, "gitee"), { recursive: true });
 writeFileSync(join(out, "gitee/latest.json"), manifest.replaceAll(repo, "https://gitee.com/lytcreate/x-plan"));
+const checksums = [dmg, exe, archive].map((path) => {
+  const hash = createHash("sha256").update(readFileSync(path)).digest("hex");
+  return `${hash}  ${basename(path)}`;
+});
+writeFileSync(join(out, "SHA256SUMS.txt"), checksums.join("\n") + "\n");
 console.log(`已生成 v${version} 发布文件及两份更新清单，见 ${out}`);

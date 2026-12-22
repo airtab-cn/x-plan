@@ -21,8 +21,8 @@ npm ci
 ## 同步发布
 
 1. 在两个仓库中为同一个提交创建相同的标签，例如 `v1.0.0`。勿复用已发布的标签。
-2. 两端都上传 DMG、X-Plan.app.tar.gz、Windows 安装程序和两个 .sig 文件。将根目录的 latest.json 作为 GitHub Release 附件，将 gitee/latest.json 以 latest.json 为名作为 Gitee 发行版附件。文件名必须与各自清单中的链接一致。
-3. 确认附件齐全，再将 GitHub 正式版设为 Latest。验证 Gitee 附件可公开下载后，将 gitee/latest.json 复制到仓库根目录并提交到 main，供备用更新源读取。两个仓库保持同步。
-4. 匿名验证 [GitHub 更新清单](https://github.com/airtab-cn/x-plan/releases/latest/download/latest.json) 和 [Gitee 更新清单](https://gitee.com/api/v5/repos/lytcreate/x-plan/raw/latest.json?ref=main)，确认对应平台文件可下载、签名正确、旧版能直接升级且当前版本不重复提示。
+2. 两端都上传 DMG、X-Plan.app.tar.gz、Windows 安装程序、两个 .sig 文件和 SHA256SUMS.txt。将根目录的 latest.json 作为 GitHub Release 附件，将 gitee/latest.json 以 latest.json 为名作为 Gitee 发行版附件。文件名必须与各自清单中的链接一致。
+3. 确认附件齐全，再将 GitHub 正式版设为 Latest。在 Gitee 发布正式版并验证附件可公开下载。两个平台各自使用最新正式版的 latest.json。
+4. 匿名验证 [GitHub 更新清单](https://github.com/airtab-cn/x-plan/releases/latest/download/latest.json) 和 [Gitee 更新清单](https://gitee.com/lytcreate/x-plan/releases/download/latest/latest.json)，确认对应平台文件可下载、签名正确、旧版能直接升级且当前版本不重复提示。
 
 只发布完整包。变更数据库结构时，需要保证从所有受支持旧版本直接升级的数据迁移路径可用。
