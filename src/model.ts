@@ -62,12 +62,12 @@ export interface Snapshot {
 // Keep the first four IDs stable for existing lists and backups.
 export const palette = [
   ["#1E90FF", "#91cdff", "#073865", "蓝"],
-  ["#00c879", "#7eebbb", "#07482d", "绿"],
-  ["#9254ff", "#c6a6ff", "#36136c", "紫"],
-  ["#ff831a", "#ffbb78", "#642a05", "橙"],
-  ["#ff405b", "#ff9cae", "#6a1021", "赤"],
-  ["#ffcf00", "#ffe575", "#584000", "黄"],
-  ["#00c7dc", "#74edf2", "#064953", "青"],
+  ["#00D65B", "#7eebbb", "#07482d", "绿"],
+  ["#8B28FF", "#c6a6ff", "#36136c", "紫"],
+  ["#FF7100", "#ffbb78", "#642a05", "橙"],
+  ["#FF173B", "#ff9cae", "#6a1021", "赤"],
+  ["#FFD400", "#ffe575", "#584000", "黄"],
+  ["#00D2E8", "#74edf2", "#064953", "青"],
 ];
 export const rainbow = [4, 3, 5, 1, 6, 0, 2];
 export const flagColors = ["", palette[0][0], palette[3][0], palette[4][0]];

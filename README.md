@@ -8,10 +8,10 @@
 
 ## 安装与更新
 
-| 系统 | v1.1.1 安装包 | 安装方法 |
+| 系统 | v1.1.2 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_x64-setup.exe) | 运行安装程序，按提示完成安装 |
 
 **新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
@@ -41,7 +41,9 @@
 
 ## 任务详情与外观
 
-把一项工作拆成子任务，在详情栏查看完成进度、备注和提醒。可切换深浅模式、选择主题色、上传背景图片，单独调节图片和窗口透明度。
+把一项工作拆成子任务，在详情栏查看完成进度、备注和提醒。在「设置 → 外观」可切换深浅模式、选择主题色、上传背景图片，单独调节图片和窗口透明度。
+
+v1.1.2 更新了赤、橙、黄、绿、青、蓝、紫七种主色，蓝色保留道奇蓝。已有清单、日历标记和便利贴会沿用原来的颜色类别，无需重新选择。
 
 ![深色模式下查看任务备注、标签和子任务进度](docs/images/detail.png)
 
