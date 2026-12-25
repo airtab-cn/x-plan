@@ -121,6 +121,7 @@ export function SettingsPanel({
     try {
       const data = JSON.parse(await file.text());
       if (data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.lists)) throw Error();
+      if (data.notes !== undefined && !Array.isArray(data.notes)) throw Error();
       if (data.appearance?.wallpaper != null) await checkImage(data.appearance.wallpaper);
       restore(data);
     } catch {
@@ -173,6 +174,21 @@ export function SettingsPanel({
             >
               {dark ? <Moon size={15} /> : <Sun size={15} />}
               {dark ? "深色" : "浅色"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="preference">
+        便利贴风格
+        <div className="tabs flex" role="group" aria-label="便利贴风格">
+          {(["color", "paper"] as const).map((noteStyle) => (
+            <button
+              key={noteStyle}
+              className={noteStyle === a.noteStyle ? "chosen" : ""}
+              aria-pressed={noteStyle === a.noteStyle}
+              onClick={() => run(() => change({ noteStyle }))}
+            >
+              {noteStyle === "color" ? "彩色卡片" : "简约白底"}
             </button>
           ))}
         </div>
@@ -243,7 +259,7 @@ export function SettingsPanel({
       ))}
       <p className="hint">按本机时间提醒。完全退出后暂停，重新打开时补发最近一小时内错过的提醒。</p>
       <h3>数据迁移</h3>
-      <p className="hint">用 JSON 跨平台迁移全部数据和设置。</p>
+      <p className="hint">用 JSON 迁移清单、任务、日程、便利贴和设置。</p>
       <div className="flex gap">
         <button className="control" onClick={() => backupFile.current?.click()}>
           <Upload size={16} />

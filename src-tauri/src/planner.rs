@@ -50,7 +50,29 @@ pub struct Item {
 }
 
 #[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Note {
+    id: String,
+    title: String,
+    body: String,
+    tags: Vec<String>,
+    color: u8,
+    pinned: bool,
+    updated_at: u64,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+enum NoteStyle {
+    #[default]
+    Color,
+    Paper,
+}
+
+#[derive(Serialize, Deserialize)]
 struct Appearance {
+    #[serde(default, rename = "noteStyle")]
+    note_style: NoteStyle,
     theme: u8,
     dark: bool,
     wallpaper: Option<String>,
@@ -62,6 +84,7 @@ struct Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
+            note_style: NoteStyle::Color,
             theme: 0,
             dark: false,
             wallpaper: None,
@@ -78,6 +101,8 @@ pub struct Planner {
     appearance: Appearance,
     lists: Vec<List>,
     items: Vec<Item>,
+    #[serde(default)]
+    notes: Vec<Note>,
     pub notifications: bool,
     pub background: bool,
 }
@@ -98,6 +123,7 @@ impl Default for Planner {
             appearance: Appearance::default(),
             lists,
             items: vec![],
+            notes: vec![],
             notifications: true,
             background: true,
         }
@@ -207,6 +233,17 @@ impl Planner {
                 && !image.starts_with("data:image/webp;base64,")
             {
                 return Err("背景图片格式无效".into());
+            }
+        }
+        let mut note_ids = HashSet::new();
+        for note in &self.notes {
+            if note.id.trim().is_empty()
+                || !note_ids.insert(&note.id)
+                || note.title.trim().is_empty()
+                || note.color >= 7
+                || note.updated_at > 8_640_000_000_000_000
+            {
+                return Err("便利贴信息无效，请检查标题、颜色或编辑时间".into());
             }
         }
         let mut lists = HashSet::new();

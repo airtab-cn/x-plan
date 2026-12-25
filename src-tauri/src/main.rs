@@ -250,6 +250,8 @@ mod tests {
         .unwrap();
         let mut data = serde_json::to_value(legacy).unwrap();
         assert_eq!(data["appearance"]["theme"], 0);
+        assert_eq!(data["appearance"]["noteStyle"], "color");
+        assert_eq!(data["notes"], serde_json::json!([]));
         data["appearance"] = serde_json::json!({
             "theme":6,"dark":true,"transparency":39,
             "wallpaper":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
@@ -260,6 +262,11 @@ mod tests {
             0
         );
         data["appearance"]["windowTransparency"] = 27.into();
+        data["appearance"]["noteStyle"] = "paper".into();
+        data["notes"] = serde_json::json!([{
+            "id":"n","title":"常用地址","body":"第一行\n第二行","tags":["工作","常用"],
+            "color":5,"pinned":true,"updatedAt":1797935511000_i64
+        }]);
         data["lists"] = serde_json::json!([{"id":"l","name":"会议","color":6}]);
         data["items"] = serde_json::json!([{
             "id":"i","list":"l","title":"周报","createdAt":"2026-12-22T23:58:12",
@@ -279,6 +286,7 @@ mod tests {
             .save(0, serde_json::from_slice(&exported).unwrap())
             .unwrap();
         for (field, invalid) in [
+            ("/notes/0/color", 7),
             ("/appearance/theme", 7),
             ("/lists/0/color", 7),
             ("/appearance/transparency", 101),
@@ -290,6 +298,14 @@ mod tests {
                 .save(1, serde_json::from_value(bad).unwrap())
                 .is_err());
         }
+        let mut duplicate = data.clone();
+        duplicate["notes"] = serde_json::json!([data["notes"][0], data["notes"][0]]);
+        assert!(target
+            .save(1, serde_json::from_value(duplicate).unwrap())
+            .is_err());
+        let mut bad_style = data.clone();
+        bad_style["appearance"]["noteStyle"] = "unknown".into();
+        assert!(serde_json::from_value::<Planner>(bad_style).is_err());
         drop(target);
         let restored = Store::open(Connection::open(path).unwrap()).unwrap();
         assert_eq!(serde_json::to_value(restored.planner).unwrap(), data);

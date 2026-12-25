@@ -26,7 +26,17 @@ export interface Item {
   steps: { title: string; done: boolean }[];
   done: number | null;
 }
+export interface Note {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  color: number;
+  pinned: boolean;
+  updatedAt: number;
+}
 export interface Appearance {
+  noteStyle: "color" | "paper";
   theme: number;
   dark: boolean;
   wallpaper: string | null;
@@ -38,6 +48,7 @@ export interface Planner {
   version: number;
   lists: List[];
   items: Item[];
+  notes: Note[];
   notifications: boolean;
   background: boolean;
 }

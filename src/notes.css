@@ -1,0 +1,358 @@
+.notes {
+  --pad: clamp(22px, 2.75vw, 40px);
+}
+.notes header {
+  padding-inline: var(--pad);
+  gap: 16px;
+}
+.notes header .primary {
+  height: 40px;
+}
+.noteSearch {
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 9px;
+  height: 40px;
+  width: clamp(240px, 25vw, 375px);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.noteSearch input,
+.noteTagInput input {
+  color: var(--text);
+}
+.noteSearch:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--focus-line);
+}
+.noteSearch input:focus-visible {
+  outline: none;
+}
+.noteTools {
+  height: 74px;
+  flex: none;
+  margin: 0 var(--pad);
+  font-size: 14px;
+  color: var(--muted);
+  gap: 18px;
+}
+.noteTools button {
+  white-space: nowrap;
+  gap: 7px;
+}
+.noteFilters {
+  overflow-x: auto;
+  gap: 5px;
+  padding: 4px 0;
+}
+.noteFilters button {
+  padding: 0 15px;
+  height: 32px;
+  font-weight: 500;
+  border-radius: 8px;
+  flex: none;
+}
+.noteFilters button:hover {
+  background: var(--hover);
+}
+.noteFilters button[aria-pressed="true"] {
+  background: var(--tint);
+  font-weight: 600;
+}
+.noteSplit {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.noteBoard {
+  min-width: 0;
+  flex: 1;
+  overflow-y: auto;
+  container-type: inline-size;
+  padding: 4px var(--pad) 30px;
+}
+.noteCap {
+  gap: 9px;
+  height: 24px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.noteCap h2 {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 630;
+}
+.noteBoard section + section {
+  margin-top: 29px;
+}
+.noteGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.noteCard,
+.noteSheet {
+  --wash: color-mix(in srgb, var(--c) 19%, var(--surface));
+  --ink: color-mix(in srgb, var(--c) 58%, #172639);
+  background: var(--wash);
+  border-radius: 14px;
+}
+.dark :is(.noteCard, .noteSheet) {
+  --wash: color-mix(in srgb, var(--c) 20%, #101215);
+  --ink: color-mix(in srgb, var(--c) 72%, white);
+}
+.noteCard {
+  position: relative;
+  min-width: 0;
+}
+.noteCard:hover {
+  box-shadow: 0 5px 18px #22385916;
+}
+.noteCard.selected {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+.noteOpen {
+  width: 100%;
+  height: 196px;
+  padding: 21px 22px 17px;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+}
+.noteOpen:hover {
+  color: var(--text);
+}
+.noteOpen strong {
+  width: 100%;
+  padding-right: 27px;
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 630;
+}
+.notePin {
+  position: absolute;
+  right: 15px;
+  top: 20px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0;
+}
+.notePin svg {
+  transform: rotate(33deg);
+}
+.noteCard button.notePin[aria-pressed="true"],
+.noteCard:hover .notePin,
+.notePin:focus-visible {
+  color: var(--ink);
+  opacity: 1;
+}
+.notePin:hover {
+  background: #ffffff44;
+}
+.notePreview {
+  color: color-mix(in srgb, var(--text) 40%, var(--muted));
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.74;
+}
+.noteMeta {
+  margin-top: auto;
+  width: 100%;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.noteMeta time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.noteBadge {
+  max-width: 34%;
+  padding: 0 9px;
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  color: var(--ink);
+  line-height: 24px;
+  font-weight: 550;
+  border-radius: 6px;
+}
+.paper .noteGrid {
+  gap: 14px;
+}
+.paper .noteCard {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 11px;
+  box-shadow: 0 2px 5px #202f4710;
+}
+.paper .noteCard:hover,
+.paper .noteCard.selected {
+  border-color: var(--c);
+}
+.paper .noteOpen {
+  height: 164px;
+  padding: 17px 18px 15px;
+}
+.paper .noteOpen strong:before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--c);
+  margin-right: 10px;
+  vertical-align: -2px;
+}
+.paper .notePreview {
+  -webkit-line-clamp: 2;
+}
+.paper .noteBadge {
+  background: var(--wash);
+}
+.paper .notePin {
+  top: 16px;
+}
+.notes mark {
+  background: #ffdf68;
+  color: #352608;
+  border-radius: 3px;
+}
+.noteReader {
+  width: min(40%, 464px);
+  min-width: 328px;
+  overflow-y: auto;
+  padding: 0 28px 32px;
+  border-left: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.noteReaderHead {
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.noteReaderHead i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--c);
+}
+.noteReader h2 {
+  font-size: 24px;
+  line-height: 1.5;
+  margin: 23px 0 14px;
+}
+.noteReader p {
+  white-space: pre-wrap;
+  padding: 24px 0;
+  line-height: 1.95;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  user-select: text;
+}
+.noteTags {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.noteTags span {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+.noteEmpty {
+  padding-top: 14vh;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.noteEmpty h2 {
+  color: var(--text);
+}
+.noteEmpty > svg {
+  width: 38px;
+  height: 38px;
+  color: var(--brand);
+}
+.noteSheet {
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.noteSheet input {
+  font-weight: 600;
+  font-size: 20px;
+  width: 100%;
+}
+.noteSheet textarea {
+  display: block;
+  resize: none;
+  line-height: 1.8;
+  height: min(170px, 27vh);
+  margin-top: 14px;
+  font-size: 15px;
+}
+.notePalette .choices {
+  margin: 0;
+}
+.notePalette .swatch {
+  height: 23px;
+  width: 23px;
+  border-radius: 50%;
+}
+.notePalette button,
+.noteTagInput {
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.noteTagInput {
+  margin-top: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 16px;
+}
+@container (max-width:845px) {
+  .noteGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .noteOpen {
+    padding-inline: 17px;
+  }
+}
+@container (max-width:500px) {
+  .noteGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1060px) {
+  .noteFilters button {
+    padding: 0 10px;
+  }
+  .noteOpen {
+    height: 180px;
+  }
+  .noteGrid {
+    gap: 13px;
+  }
+  .noteReader {
+    padding-inline: 18px;
+  }
+  .noteTools {
+    height: 62px;
+  }
+}

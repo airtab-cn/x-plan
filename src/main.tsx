@@ -20,11 +20,13 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  StickyNote,
   Trash2,
   X,
 } from "lucide-react";
 import { Arrows, Calendar, FestivalTag, MiniCalendar, Timeline, type Mode } from "./Calendar";
 import { Detail, Editor, Modal, modifier } from "./Editor";
+import Notes from "./Notes";
 import Tasks from "./Tasks";
 import { ColorPicker, SettingsPanel } from "./Settings";
 import {
@@ -59,6 +61,7 @@ type Dialog =
   | "restore";
 type Draft = { item: Item; original?: Item; series?: boolean };
 const nav = [
+  ["便利贴", StickyNote],
   [inbox.name, Inbox],
   ["今天", CalendarCheck2],
   ["最近 7 天", CalendarRange],
@@ -71,7 +74,7 @@ function App() {
   const [now, setNow] = useState(new Date());
   const today = iso(now);
   const [date, setDate] = useState(today);
-  const [page, setPage] = useState("今天");
+  const [page, setPage] = useState(inbox.name);
   const [mode, setMode] = useState<Mode>("周");
   const [collapsed, setCollapsed] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -141,7 +144,7 @@ function App() {
     close();
   }
   function create(day?: string, hour?: number, event = calendar) {
-    if (dialog || draft || !snapshot) return;
+    if (dialog || draft || !snapshot || document.querySelector("dialog[open]")) return;
     const list = page.startsWith("list:") ? page.slice(5) : "";
     const when = day ?? (page === "今天" || calendar || page === "最近 7 天" ? date : null);
     const item = blank(list, when, event, event ? (hour ?? 9) : undefined);
@@ -158,6 +161,7 @@ function App() {
   }, []);
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "Escape" && !draft && !dialog) {
         setSelected(null);
         setError("");
@@ -171,11 +175,13 @@ function App() {
       switch (e.key.toLowerCase()) {
         case "k":
           e.preventDefault();
-          setDialog("search");
+          if (page === "便利贴") document.getElementById("noteSearch")?.focus();
+          else setDialog("search");
           break;
         case "n":
           e.preventDefault();
-          create();
+          if (page === "便利贴") document.getElementById("newNote")?.click();
+          else create();
           break;
         case ",":
           e.preventDefault();
@@ -429,8 +435,8 @@ function App() {
         return (
           <>
             <p>
-              将导入 {backup!.lists.length} 个清单和 {backup!.items.length}{" "}
-              条记录，并替换本机的全部数据、设置和背景图片。
+              将导入 {backup!.lists.length} 个清单和 {backup!.items.length} 条任务与日程、
+              {backup!.notes?.length ?? 0} 张便利贴，并替换本机的全部数据、设置和背景图片。
             </p>
             {actions(
               <button
@@ -438,7 +444,7 @@ function App() {
                 onClick={() =>
                   void save(backup!, () => {
                     setHidden([]);
-                    go("今天");
+                    go(inbox.name);
                     setMessage("已导入全部数据和设置");
                   })
                 }
@@ -552,7 +558,9 @@ function App() {
               <Icon size={19} />
               {!collapsed && name}
               <span className="grow" />
-              <span className="count">{(!["日历", "已完成"].includes(name) && count(name)) || ""}</span>
+              <span className="count">
+                {(!["便利贴", "日历", "已完成"].includes(name) && count(name)) || ""}
+              </span>
             </button>
           ))}
           {collection.some(overdue) && (
@@ -669,135 +677,146 @@ function App() {
           </button>
         </div>
       </aside>
-      <main>
-        <header data-tauri-drag-region="">
-          <div className="title">
-            <h1 className="truncate">{title}</h1>
-            {page === "今天" && (
-              <span>
-                {date === today && shortDate(date)}　星期{weekday(date)}
-              </span>
+      {page === "便利贴" ? (
+        <Notes
+          notes={planner.notes}
+          style={appearance.noteStyle}
+          save={(notes, after) => save({ ...planner, notes }, after)}
+          message={setMessage}
+          error={error}
+          clearError={() => setError("")}
+        />
+      ) : (
+        <main>
+          <header data-tauri-drag-region="">
+            <div className="title">
+              <h1 className="truncate">{title}</h1>
+              {page === "今天" && (
+                <span>
+                  {date === today && shortDate(date)}　星期{weekday(date)}
+                </span>
+              )}
+            </div>
+            {calendar && (
+              <div className="tools">
+                <Arrows
+                  move={(n) =>
+                    setDate(
+                      mode === "周"
+                        ? shift(date, n * 7)
+                        : mode === "日"
+                          ? shift(date, n)
+                          : moveMonth(date, n),
+                    )
+                  }
+                />
+                <button className="control" onClick={() => setDate(today)}>
+                  今天
+                </button>
+              </div>
             )}
-          </div>
-          {calendar && (
+            <span className="grow" data-tauri-drag-region="" />
             <div className="tools">
-              <Arrows
-                move={(n) =>
-                  setDate(
-                    mode === "周"
-                      ? shift(date, n * 7)
-                      : mode === "日"
-                        ? shift(date, n)
-                        : moveMonth(date, n),
-                  )
-                }
-              />
-              <button className="control" onClick={() => setDate(today)}>
-                今天
+              {calendar && (
+                <div className="tabs flex">
+                  {modes.map((m) => (
+                    <button key={m} className={mode === m ? "chosen" : ""} onClick={() => setMode(m)}>
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                className="flex filterButton"
+                title="筛选"
+                aria-label="筛选"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                {!showFilters && filter !== "全部" && <small className="accent">{filter}</small>}
+                {calendar ? <SlidersHorizontal /> : <ListFilter size={20} />}
+              </button>
+              <i className="vline" />
+              {newButton}
+            </div>
+          </header>
+          {showFilters && (
+            <div className="filters flex" role="group" aria-label="筛选条件">
+              {["全部", "未完成", "高优先级", "仅任务", "仅日程"].map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={filter === f}
+                  onClick={() => {
+                    setFilter(f);
+                    setSelected(null);
+                  }}
+                >
+                  {f}
+                </button>
+              ))}
+              <span className="grow" />
+              <button title="收起筛选" onClick={() => setShowFilters(false)}>
+                <X size={16} />
               </button>
             </div>
           )}
-          <span className="grow" data-tauri-drag-region="" />
-          <div className="tools">
-            {calendar && (
-              <div className="tabs flex">
-                {modes.map((m) => (
-                  <button key={m} className={mode === m ? "chosen" : ""} onClick={() => setMode(m)}>
-                    {m}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button
-              className="flex filterButton"
-              title="筛选"
-              aria-label="筛选"
-              aria-expanded={showFilters}
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              {!showFilters && filter !== "全部" && <small className="accent">{filter}</small>}
-              {calendar ? <SlidersHorizontal /> : <ListFilter size={20} />}
-            </button>
-            <i className="vline" />
-            {newButton}
-          </div>
-        </header>
-        {showFilters && (
-          <div className="filters flex" role="group" aria-label="筛选条件">
-            {["全部", "未完成", "高优先级", "仅任务", "仅日程"].map((f) => (
-              <button
-                key={f}
-                aria-pressed={filter === f}
-                onClick={() => {
-                  setFilter(f);
-                  setSelected(null);
+          {calendar ? (
+            <>
+              <Calendar
+                {...{ date, now, lists, mode, open, create, select: selectDay, items: filtered }}
+              />
+              {selected && <div className="drawer">{details}</div>}
+            </>
+          ) : (
+            <div className="workspace">
+              <Tasks
+                key={page}
+                {...{
+                  lists,
+                  items: shown,
+                  selected,
+                  day: date,
+                  today,
+                  all: rows,
+                  selectDay: page === "今天" ? selectDay : undefined,
+                  open,
+                  toggle,
+                  create: () => create(),
+                  completed: page === "已完成",
                 }}
-              >
-                {f}
-              </button>
-            ))}
-            <span className="grow" />
-            <button title="收起筛选" onClick={() => setShowFilters(false)}>
-              <X size={16} />
-            </button>
-          </div>
-        )}
-        {calendar ? (
-          <>
-            <Calendar
-              {...{ date, now, lists, mode, open, create, select: selectDay, items: filtered }}
-            />
-            {selected && <div className="drawer">{details}</div>}
-          </>
-        ) : (
-          <div className="workspace">
-            <Tasks
-              key={page}
-              {...{
-                lists,
-                items: shown,
-                selected,
-                day: date,
-                today,
-                all: rows,
-                selectDay: page === "今天" ? selectDay : undefined,
-                open,
-                toggle,
-                create: () => create(),
-                completed: page === "已完成",
-              }}
-            />
-            {details ?? (
-              <section className="schedule">
-                <div className="section">
-                  <h3>{date === today ? "今日时间轴" : shortDate(date)}</h3>
-                  <FestivalTag day={date} />
-                  <span className="grow" />
-                  <button
-                    title="查看日历"
-                    onClick={() => {
-                      setPage("日历");
-                      setMode("日");
+              />
+              {details ?? (
+                <section className="schedule">
+                  <div className="section">
+                    <h3>{date === today ? "今日时间轴" : shortDate(date)}</h3>
+                    <FestivalTag day={date} />
+                    <span className="grow" />
+                    <button
+                      title="查看日历"
+                      onClick={() => {
+                        setPage("日历");
+                        setMode("日");
+                      }}
+                    >
+                      <CalendarDays />
+                    </button>
+                  </div>
+                  <Timeline
+                    {...{
+                      items: filtered,
+                      lists,
+                      now,
+                      dates: [date],
+                      open,
+                      create: (d, h) => create(d, h, true),
                     }}
-                  >
-                    <CalendarDays />
-                  </button>
-                </div>
-                <Timeline
-                  {...{
-                    items: filtered,
-                    lists,
-                    now,
-                    dates: [date],
-                    open,
-                    create: (d, h) => create(d, h, true),
-                  }}
-                />
-              </section>
-            )}
-          </div>
-        )}
-      </main>
+                  />
+                </section>
+              )}
+            </div>
+          )}
+        </main>
+      )}
       {draft && (
         <Editor
           {...{
