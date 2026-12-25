@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { Check, Download, ImagePlus, Moon, Sun, Upload } from "lucide-react";
 import { palette, rainbow, type Appearance, type Planner } from "./model";
@@ -40,9 +40,93 @@ function readImage(file: File) {
   });
 }
 
+export function useUpdates() {
+  const busy = useRef(false);
+  const [checking, setChecking] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const [available, setAvailable] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [retry, setRetry] = useState(false);
+
+  const check = useCallback(async (silent: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    setChecking(true);
+    try {
+      const version = await invoke<string | null>("check_update");
+      setAvailable(version);
+      setRetry(false);
+      setStatus(version ? "发现新版本 v" + version : silent ? "" : "已是最新版本");
+    } catch (e) {
+      if (!silent) setStatus(String(e));
+    } finally {
+      busy.current = false;
+      setChecking(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void check(true);
+    const timer = setInterval(() => void check(true), 6 * 60 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [check]);
+
+  async function install() {
+    if (!available || busy.current) return;
+    busy.current = true;
+    setInstalling(true);
+    setStatus("正在下载更新…");
+    try {
+      const progress = new Channel<number>();
+      progress.onmessage = (value) =>
+        setStatus(value < 100 ? "正在下载 " + value + "%" : "正在校验并安装…");
+      await invoke("install_update", { version: available, progress });
+    } catch (e) {
+      // The backend consumes the pending update even if the download fails.
+      setRetry(true);
+      setStatus(String(e));
+    } finally {
+      busy.current = false;
+      setInstalling(false);
+    }
+  }
+  return { available, checking, installing, status, retry, check, install };
+}
+
+export function VersionControls({
+  version,
+  updates,
+}: {
+  version: string;
+  updates: ReturnType<typeof useUpdates>;
+}) {
+  const { available, checking, installing, status, retry, check, install } = updates;
+  return (
+    <>
+      <div className="preference">
+        当前版本 v{version}
+        {available && !retry ? (
+          <button className="control primary" disabled={checking || installing} onClick={install}>
+            {installing ? "正在更新…" : "更新并重启"}
+          </button>
+        ) : (
+          <button className="control" disabled={checking} onClick={() => check(false)}>
+            {checking ? "正在检查…" : "检查更新"}
+          </button>
+        )}
+      </div>
+      {status && (
+        <p className="hint" role="status">
+          {status}
+        </p>
+      )}
+    </>
+  );
+}
+
 export function SettingsPanel({
-  appVersion,
-  setInstalling,
+  versionControls,
+  installing,
   planner,
   update,
   preview,
@@ -51,8 +135,8 @@ export function SettingsPanel({
   exported,
   error,
 }: {
-  appVersion: string;
-  setInstalling: (busy: boolean) => void;
+  versionControls: ReactNode;
+  installing: boolean;
   planner: Planner;
   update: (changes: Partial<Planner>) => Promise<void>;
   preview?: Appearance;
@@ -64,37 +148,6 @@ export function SettingsPanel({
   const imageFile = useRef<HTMLInputElement>(null);
   const backupFile = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
-  const [checking, setChecking] = useState(false);
-  const [available, setAvailable] = useState<string | null>(null);
-  const [status, setStatus] = useState("");
-  async function checkUpdate() {
-    setChecking(true);
-    setStatus("");
-    try {
-      const version = await invoke<string | null>("check_update");
-      setAvailable(version);
-      setStatus(version ? "发现新版本 v" + version : "已是最新版本");
-    } catch (e) {
-      setStatus(String(e));
-    } finally {
-      setChecking(false);
-    }
-  }
-  async function installUpdate() {
-    setInstalling(true);
-    setStatus("正在下载更新…");
-    const progress = new Channel<number>();
-    progress.onmessage = (value) =>
-      setStatus(value < 100 ? "正在下载 " + value + "%" : "正在校验并安装…");
-    try {
-      await invoke("install_update", { version: available, progress });
-    } catch (e) {
-      setAvailable(null);
-      setStatus(String(e));
-    } finally {
-      setInstalling(false);
-    }
-  }
   const { appearance: a } = planner;
   async function run(fn: () => Promise<void>) {
     setPending(true);
@@ -160,7 +213,7 @@ export function SettingsPanel({
     );
   }
   return (
-    <fieldset className="preferences" disabled={pending}>
+    <fieldset className="preferences" disabled={pending || installing}>
       <h3>外观</h3>
       <div className="preference">
         明暗模式
@@ -230,23 +283,7 @@ export function SettingsPanel({
       </div>
       {a.wallpaper && slider("transparency", "图片透明度")}
       <h3>通用</h3>
-      <div className="preference">
-        当前版本 v{appVersion}
-        {available ? (
-          <button className="control primary" onClick={() => run(installUpdate)}>
-            更新并重启
-          </button>
-        ) : (
-          <button className="control" disabled={checking} onClick={checkUpdate}>
-            {checking ? "正在检查…" : "检查更新"}
-          </button>
-        )}
-      </div>
-      {status && (
-        <p className="hint" role="status">
-          {status}
-        </p>
-      )}
+      {versionControls}
       {(["notifications", "background"] as const).map((key, n) => (
         <label className="preference" key={key}>
           {n ? "关闭窗口后在后台运行" : "系统提醒"}

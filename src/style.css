@@ -839,10 +839,27 @@ dialog::backdrop {
   gap: 8px;
   flex-shrink: 0;
 }
-.appVersion {
+.bottom .appVersion {
+  padding: 5px 4px 5px 0;
   font-size: 12px;
   font-weight: 400;
   color: var(--gray);
+}
+.updateDot {
+  position: relative;
+}
+.updateDot::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: -3px;
+  width: 7px;
+  height: 7px;
+  background: #ff384d;
+  border-radius: 50%;
+}
+.railNav .updateDot::after {
+  right: 0;
 }
 .control,
 .tabs,
@@ -1478,6 +1495,9 @@ button.swatch:focus-visible {
   }
 }
 @media (max-width: 1170px) {
+  aside:not(.railNav) .bottom {
+    margin: 0 12px;
+  }
   .app {
     --sidebar-width: 210px;
   }

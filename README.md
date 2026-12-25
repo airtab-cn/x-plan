@@ -8,10 +8,12 @@
 
 ## 安装与更新
 
-| 系统 | v1.1.0 安装包 | 安装方法 |
+| 系统 | v1.1.1 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.0/X-Plan_1.1.0_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.0/X-Plan_1.1.0_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.0/X-Plan_1.1.0_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.0/X-Plan_1.1.0_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.1/X-Plan_1.1.1_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+
+**新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
 **已有旧版**　打开「设置 → 通用 → 检查更新」，确认目标版本后点「更新并重启」。从 v0.1.7 起可以跳过中间版本，直接安装最新稳定版。更早的版本请先手动安装。建议升级前在「数据迁移」中导出一次备份。
 
@@ -23,11 +25,11 @@
 
 1. 在「便利贴」页点击「新建便利贴」，填写标题和正文，选择颜色、标签和是否置顶。
 2. 在页面顶部搜索标题、正文或标签，匹配内容会高亮。点开卡片可在右侧阅读、复制正文或编辑，关闭详情后保留搜索结果。
-3. 在「设置 → 外观 → 便利贴风格」选择 **彩色卡片** 或 **简约白底**。切换风格不会改动内容、颜色和置顶状态。两种风格均支持深色模式。
-
-![彩色卡片按置顶与其他便利贴分组](docs/images/notes.png)
+3. 在「设置 → 外观 → 便利贴风格」选择 **简约白底** 或 **彩色卡片**。新安装和未保存风格的旧数据默认使用简约白底，升级会沿用已保存的风格。切换风格不会改动内容、颜色和置顶状态。两种风格均支持深色模式。
 
 ![简约白底用色条和标签区分便利贴](docs/images/notes-paper.png)
+
+![彩色卡片按置顶与其他便利贴分组](docs/images/notes.png)
 
 ## 从一天到一周
 

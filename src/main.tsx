@@ -28,7 +28,7 @@ import { Arrows, Calendar, FestivalTag, MiniCalendar, Timeline, type Mode } from
 import { Detail, Editor, Modal, modifier } from "./Editor";
 import Notes from "./Notes";
 import Tasks from "./Tasks";
-import { ColorPicker, SettingsPanel } from "./Settings";
+import { ColorPicker, SettingsPanel, useUpdates, VersionControls } from "./Settings";
 import {
   blank,
   colors,
@@ -52,6 +52,7 @@ import "./style.css";
 
 type Dialog =
   | "settings"
+  | "updates"
   | "shortcuts"
   | "newList"
   | "search"
@@ -84,7 +85,9 @@ function App() {
   const [showFilters, setShowFilters] = useState(false);
   const [filter, setFilter] = useState("全部");
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [installing, setInstalling] = useState(false);
+  const updates = useUpdates();
+  const { available, installing } = updates;
+  const updateHint = available ? "发现新版本 v" + available : "";
   const [draft, setDraft] = useState<Draft | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [listName, setListName] = useState("");
@@ -316,6 +319,7 @@ function App() {
       {content}
     </div>
   );
+  const versionControls = <VersionControls version={appVersion} updates={updates} />;
   function dialogContent() {
     switch (dialog) {
       case "newList":
@@ -411,11 +415,13 @@ function App() {
             <kbd>{key}</kbd>
           </div>
         ));
+      case "updates":
+        return <div className="preferences">{versionControls}</div>;
       case "settings":
         return (
           <SettingsPanel
-            appVersion={appVersion}
-            setInstalling={setInstalling}
+            versionControls={versionControls}
+            installing={installing}
             planner={planner}
             update={(patch) => save({ ...planner, ...patch })}
             preview={preview}
@@ -656,11 +662,25 @@ function App() {
               )}
         </div>
         <div className="bottom flex">
-          <button title="设置" aria-label="设置" className="flex" onClick={() => setDialog("settings")}>
+          <button
+            title={collapsed && updateHint ? updateHint : "设置"}
+            aria-label={collapsed && updateHint ? "设置，" + updateHint : "设置"}
+            className={collapsed && available ? "flex updateDot" : "flex"}
+            onClick={() => setDialog("settings")}
+          >
             <Settings />
             {!collapsed && "设置"}
           </button>
-          {!collapsed && <span className="appVersion">v{appVersion}</span>}
+          {!collapsed && (
+            <button
+              className={available ? "appVersion updateDot" : "appVersion"}
+              title={updateHint || "软件更新"}
+              aria-label={"当前版本 v" + appVersion + "，" + (updateHint || "软件更新")}
+              onClick={() => setDialog("updates")}
+            >
+              v{appVersion}
+            </button>
+          )}
           <span className="grow" />
           {!collapsed && (
             <button
@@ -838,6 +858,7 @@ function App() {
               {
                 {
                   settings: "设置",
+                  updates: "软件更新",
                   newList: "新建清单",
                   shortcuts: "键盘快捷键",
                   search: "搜索",

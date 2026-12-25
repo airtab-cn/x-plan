@@ -64,8 +64,8 @@ struct Note {
 #[derive(Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 enum NoteStyle {
-    #[default]
     Color,
+    #[default]
     Paper,
 }
 
@@ -84,7 +84,7 @@ struct Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
-            note_style: NoteStyle::Color,
+            note_style: NoteStyle::default(),
             theme: 0,
             dark: false,
             wallpaper: None,

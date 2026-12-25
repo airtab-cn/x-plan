@@ -250,19 +250,18 @@ mod tests {
         .unwrap();
         let mut data = serde_json::to_value(legacy).unwrap();
         assert_eq!(data["appearance"]["theme"], 0);
-        assert_eq!(data["appearance"]["noteStyle"], "color");
+        assert_eq!(data["appearance"]["noteStyle"], "paper");
         assert_eq!(data["notes"], serde_json::json!([]));
         data["appearance"] = serde_json::json!({
             "theme":6,"dark":true,"transparency":39,
             "wallpaper":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
         });
         let old: Planner = serde_json::from_value(data.clone()).unwrap();
-        assert_eq!(
-            serde_json::to_value(old).unwrap()["appearance"]["windowTransparency"],
-            0
-        );
+        let old = serde_json::to_value(old).unwrap();
+        assert_eq!(old["appearance"]["windowTransparency"], 0);
+        assert_eq!(old["appearance"]["noteStyle"], "paper");
         data["appearance"]["windowTransparency"] = 27.into();
-        data["appearance"]["noteStyle"] = "paper".into();
+        data["appearance"]["noteStyle"] = "color".into();
         data["notes"] = serde_json::json!([{
             "id":"n","title":"常用地址","body":"第一行\n第二行","tags":["工作","常用"],
             "color":5,"pinned":true,"updatedAt":1797935511000_i64
