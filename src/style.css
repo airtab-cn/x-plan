@@ -1495,6 +1495,14 @@ button.swatch:focus-visible {
   font-size: 13px;
   padding: 3px 0 10px;
 }
+.defaultAppStatus {
+  overflow-wrap: anywhere;
+}
+.defaultAppSuccess {
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 500;
+}
 .preferences label {
   cursor: pointer;
 }

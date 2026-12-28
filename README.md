@@ -8,10 +8,10 @@
 
 ## 安装与更新
 
-| 系统 | v1.2.1 安装包 | 安装方法 |
+| 系统 | v1.2.2 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_x64-setup.exe) | 运行安装程序，按提示完成安装 |
 
 **新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
@@ -52,8 +52,8 @@
 
 安装时保留已有的默认打开方式。如需双击 .md 文件进入编辑器，在「设置 → 笔记 → 系统默认应用」操作。
 
-- macOS 用户点击「设为默认应用」并按系统提示确认，也可以在访达中选中 .md 文件，进入「显示简介 → 打开方式」，选择 X-Plan 并点「全部更改」。
-- Windows 用户点击「打开系统设置」，搜索 `.md` 并选择 X-Plan。
+- macOS 用户点击「设为默认应用」并按系统提示确认。按钮下方会显示成功、取消或失败原因。也可以在访达中选中 .md 文件，进入「显示简介 → 打开方式」，选择 X-Plan 并点「全部更改」。
+- Windows 用户点击「打开系统设置」。看到已打开的提示后，还需在 Windows 设置中搜索 `.md` 并选择 X-Plan。
 
 只有 .md 提供系统关联。TXT 和 RTE 不更改默认应用，这项系统选择也不会随 JSON 备份迁移。
 

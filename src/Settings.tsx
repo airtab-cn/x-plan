@@ -136,6 +136,13 @@ export function VersionControls({
   );
 }
 
+const defaultAppMessages = {
+  pending: "请按系统提示确认。",
+  set: "已将 X-Plan 设为 .md 文件的默认打开应用。",
+  cancelled: "已取消，默认打开方式未更改。",
+  opened: "已打开系统设置，请搜索 .md 并选择 X-Plan。",
+};
+
 export function SettingsPanel({
   versionControls,
   installing,
@@ -168,6 +175,24 @@ export function SettingsPanel({
   const setWriting = (patch: Partial<Writing>) =>
     run(() => update({ writing: { ...writing, ...patch } }));
   const mac = navigator.platform.startsWith("Mac");
+  const [defaultApp, setDefaultApp] = useState<keyof typeof defaultAppMessages | { error: string }>();
+  const waiting = defaultApp === "pending";
+  const defaultButton = mac
+    ? waiting
+      ? "正在设置…"
+      : "设为默认应用"
+    : waiting
+      ? "正在打开…"
+      : "打开系统设置";
+  async function requestDefault() {
+    setDefaultApp("pending");
+    try {
+      setDefaultApp(await invoke<"set" | "cancelled" | "opened">("markdown_default"));
+    } catch (e) {
+      setDefaultApp({ error: (mac ? "设置失败，" : "无法打开系统设置，") + String(e) });
+    }
+  }
+
   async function run(fn: () => Promise<void>) {
     setPending(true);
     error("");
@@ -369,15 +394,23 @@ export function SettingsPanel({
         <h3>系统默认应用</h3>
         <div className="preference">
           Markdown 文档（.md）
-          <button className="control" onClick={() => run(() => invoke("markdown_default"))}>
-            {mac ? "设为默认应用" : "打开系统设置"}
+          <button className="control" disabled={waiting} onClick={requestDefault}>
+            {defaultButton}
           </button>
         </div>
-        <p className="hint">
-          {mac
-            ? "按 macOS 提示确认。也可以在访达的「显示简介 → 打开方式」中选择 X-Plan，点击「全部更改」。"
-            : "在 Windows 默认应用设置中搜索 .md，再选择 X-Plan。"}
-          不设置则沿用当前工具。
+        <p className="hint defaultAppStatus" role="status" aria-live="polite">
+          {typeof defaultApp === "object" ? (
+            <span className="error">{defaultApp.error}</span>
+          ) : defaultApp ? (
+            <span className={defaultApp === "set" ? "flex defaultAppSuccess" : ""}>
+              {defaultApp === "set" && <Check size={16} />}
+              {defaultAppMessages[defaultApp]}
+            </span>
+          ) : mac ? (
+            "按 macOS 提示确认。也可以在访达的「显示简介 → 打开方式」中选择 X-Plan，点击「全部更改」。"
+          ) : (
+            "在 Windows 默认应用设置中搜索 .md，再选择 X-Plan。"
+          )}
         </p>
       </>,
     ],

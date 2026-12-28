@@ -229,23 +229,51 @@ pub fn open_article_link(url: String) -> Result<(), String> {
     tauri_plugin_opener::open_url(link.as_str(), None::<String>).map_err(message)
 }
 
+#[cfg(target_os = "macos")]
+fn markdown_result(error: Option<&objc2_foundation::NSError>) -> Result<&'static str, String> {
+    use objc2_foundation::{NSCocoaErrorDomain, NSOSStatusErrorDomain, NSUserCancelledError};
+    let Some(error) = error else {
+        return Ok("set");
+    };
+    // The Foundation domain constants are immutable. -128 is OSStatus userCanceledErr.
+    let domain = error.domain();
+    if (&*domain == unsafe { NSCocoaErrorDomain } && error.code() == NSUserCancelledError)
+        || (&*domain == unsafe { NSOSStatusErrorDomain } && error.code() == -128)
+    {
+        return Ok("cancelled");
+    }
+    Err(error.localizedDescription().to_string())
+}
+
 #[tauri::command]
-pub fn markdown_default() -> Result<(), String> {
+pub async fn markdown_default(_app: AppHandle) -> Result<&'static str, String> {
     #[cfg(target_os = "macos")]
     {
         use objc2_app_kit::NSWorkspace;
-        use objc2_foundation::{NSBundle, NSString};
+        use objc2_foundation::{NSBundle, NSError, NSString};
         use objc2_uniform_type_identifiers::UTType;
         if objc2::available!(macos = 12.0) {
-            let ty = UTType::typeWithIdentifier(&NSString::from_str("net.daringfireball.markdown"))
-                .ok_or("请在访达的「显示简介」中选择打开方式")?;
-            NSWorkspace::sharedWorkspace()
-                .setDefaultApplicationAtURL_toOpenContentType_completionHandler(
-                    &NSBundle::mainBundle().bundleURL(),
-                    &ty,
-                    None,
-                );
-            return Ok(());
+            let (tx, mut rx) = tauri::async_runtime::channel(1);
+            _app.run_on_main_thread(move || {
+                let Some(ty) =
+                    UTType::typeWithIdentifier(&NSString::from_str("net.daringfireball.markdown"))
+                else {
+                    let _ = tx.try_send(Err("请在访达的「显示简介」中选择打开方式".into()));
+                    return;
+                };
+                let completion = block2::RcBlock::new(move |error: *mut NSError| {
+                    // NSWorkspace supplies a nullable NSError valid for this callback.
+                    let _ = tx.try_send(markdown_result(unsafe { error.as_ref() }));
+                });
+                NSWorkspace::sharedWorkspace()
+                    .setDefaultApplicationAtURL_toOpenContentType_completionHandler(
+                        &NSBundle::mainBundle().bundleURL(),
+                        &ty,
+                        Some(&completion),
+                    );
+            })
+            .map_err(message)?;
+            return rx.recv().await.ok_or("未收到系统确认，请重试")?;
         }
         Err(
             "请在访达中选中 .md 文件，点「显示简介 → 打开方式」，选择 X-Plan 并点「全部更改」"
@@ -254,7 +282,9 @@ pub fn markdown_default() -> Result<(), String> {
     }
     #[cfg(target_os = "windows")]
     {
-        tauri_plugin_opener::open_url("ms-settings:defaultapps", None::<String>).map_err(message)
+        tauri_plugin_opener::open_url("ms-settings:defaultapps", None::<String>)
+            .map_err(message)?;
+        Ok("opened")
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
@@ -265,6 +295,28 @@ pub fn markdown_default() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn markdown_feedback_distinguishes_success_cancel_and_error() {
+        use objc2_foundation::{
+            NSCocoaErrorDomain, NSError, NSOSStatusErrorDomain, NSUserCancelledError,
+        };
+        assert_eq!(markdown_result(None), Ok("set"));
+        // No userInfo dictionary or real file association is needed for these errors.
+        let error =
+            |domain, code| unsafe { NSError::errorWithDomain_code_userInfo(domain, code, None) };
+        let cocoa = unsafe { NSCocoaErrorDomain };
+        let status = unsafe { NSOSStatusErrorDomain };
+        for e in [error(cocoa, NSUserCancelledError), error(status, -128)] {
+            assert_eq!(markdown_result(Some(&e)), Ok("cancelled"));
+        }
+        let failure = error(cocoa, 513);
+        assert_eq!(
+            markdown_result(Some(&failure)),
+            Err(failure.localizedDescription().to_string())
+        );
+    }
+
     #[test]
     fn preserves_utf8_and_refuses_conflicts() {
         let dir = tempfile::tempdir().unwrap();
