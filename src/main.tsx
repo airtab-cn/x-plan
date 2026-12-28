@@ -576,6 +576,7 @@ function App() {
     <div
       className={
         "app" +
+        (navigator.platform.startsWith("Mac") ? " mac" : "") +
         (appearance.dark ? " dark" : "") +
         (appearance.wallpaper && appearance.transparency < 100 ? " pictured" : "")
       }

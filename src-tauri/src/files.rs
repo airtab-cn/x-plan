@@ -1,4 +1,4 @@
-use crate::message;
+use crate::{message, recent, Database};
 use serde::Serialize;
 use std::{
     collections::VecDeque,
@@ -66,7 +66,9 @@ pub fn file_count(files: State<Files>) -> Result<usize, String> {
 pub async fn open_document(
     app: AppHandle,
     files: State<'_, Files>,
+    state: State<'_, Database>,
     pick: bool,
+    recent_id: Option<i64>,
 ) -> Result<Option<External>, String> {
     let path = if pick {
         app.dialog()
@@ -75,6 +77,13 @@ pub async fn open_document(
             .blocking_pick_file()
             .map(|p| p.into_path().map_err(message))
             .transpose()?
+    } else if let Some(id) = recent_id {
+        let path = recent::lookup(&state.lock().map_err(message)?.conn, id)?;
+        // A missing or redirected entry must be located again through the native picker.
+        if !path.is_file() || path.canonicalize().ok().as_ref() != Some(&path) {
+            return Ok(None);
+        }
+        Some(path)
     } else {
         files.pending.lock().map_err(message)?.pop_front()
     };
@@ -96,6 +105,7 @@ pub async fn open_document(
         .trim_start_matches('\u{feff}')
         .replace("\r\n", "\n")
         .replace('\r', "\n");
+    recent::remember(&mut state.lock().map_err(message)?.conn, &path, recent_id)?;
     let mut current = files.current.lock().map_err(message)?;
     let id = current.as_ref().map_or(1, |f| f.id + 1);
     let title = path

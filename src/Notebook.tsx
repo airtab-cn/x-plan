@@ -29,6 +29,7 @@ import {
 import { Modal } from "./Editor";
 import { ColorPicker } from "./Settings";
 import { Dropdown } from "./Dropdown";
+import Recent, { displayPath } from "./Recent";
 import { palette, shortDate, iso, pad } from "./model";
 import type { Book, Entry } from "./useNotebook";
 import "./notebook.css";
@@ -135,6 +136,35 @@ export function NotebookDialog({ book: b }: { book: Book }) {
     if (d.type === "dirty") void b.decide("cancel");
     else b.setDialog(null);
   };
+  if (d.type === "missing") {
+    return (
+      <Modal close={close}>
+        <div className="dialogHead flex">
+          <h2>找不到原文件</h2>
+          <span className="grow" />
+          <button title="关闭" onClick={close}>
+            <X />
+          </button>
+        </div>
+        <p className="docConfirm">{displayPath(d.file.path)}</p>
+        <p className="hint">文件可能已移动、改名或无法访问。重新定位后将更新这条记录。</p>
+        <div className="flex gap actions">
+          <button className="control" onClick={close}>
+            取消
+          </button>
+          <button
+            className="control primary"
+            onClick={() => {
+              close();
+              b.open(true, d.file);
+            }}
+          >
+            重新定位
+          </button>
+        </div>
+      </Modal>
+    );
+  }
   const title =
     d.type === "folder"
       ? folder
@@ -246,6 +276,7 @@ function Shelf({ book: b }: { book: Book }) {
         <h2 className="truncate">{b.filter === "*" ? "全部笔记" : name(b.filter)}</h2>
         <small>{b.entries.length}</small>
         <span className="grow" />
+        <Recent book={b} mini />
         <button title="打开本地文件" onClick={() => b.open(true)}>
           <FolderOpen size={20} />
         </button>
@@ -394,6 +425,7 @@ export default function Notebook({
                   {d.title || "无标题"}
                 </b>
               </div>
+              {ext && <Recent book={b} />}
               <span className="grow" />
               {d.kind === "md" ? (
                 <div className="tabs flex">
@@ -460,8 +492,8 @@ export default function Notebook({
             {ext && (
               <div className="filePath flex">
                 <FolderOpen size={15} />
-                <span className="truncate" title={ext.path}>
-                  {ext.path}
+                <span className="truncate" title={displayPath(ext.path)}>
+                  {displayPath(ext.path)}
                 </span>
                 <span className="grow" />
                 {d.kind === "txt" ? "TXT 只保留文字和换行" : "保存将更新原文件"}

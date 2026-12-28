@@ -586,8 +586,8 @@
   .docSearch {
     margin-inline: 10px;
   }
-  .crumb > svg,
-  .crumb > b,
+  .writer:not(:has(.filePath)) .crumb > svg,
+  .writer:not(:has(.filePath)) .crumb > b,
   .writer .tabs button svg {
     display: none;
   }

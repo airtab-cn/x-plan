@@ -29,7 +29,13 @@ export interface Library {
 }
 export type Backup = Planner & { library?: Library };
 export type Writing = { format: Format; mode: Mode };
+export interface RecentFile {
+  id: number;
+  path: string;
+  opened: number;
+}
 type Dialog =
+  | { type: "missing"; file: RecentFile }
   | { type: "folder"; folder?: Folder }
   | { type: "remove"; folder: Folder }
   | { type: "delete" | "export" }
@@ -311,17 +317,19 @@ export function useNotebook(
       setError(String(e));
     }
   }
-  function open(pick: boolean) {
+  function open(pick: boolean, recent?: RecentFile) {
+    if (!pick && recent && live.current?.external?.path === recent.path) return;
     void run(async () => {
       let file: FileData | null;
       try {
-        file = await invoke<FileData | null>("open_document", { pick });
+        file = await invoke<FileData | null>("open_document", { pick, recentId: recent?.id ?? null });
       } catch (e) {
         setPending(await invoke<number>("file_count"));
         throw e;
       }
       if (!file) {
-        if (!pick) setPending(0);
+        if (!pick && recent) setDialog({ type: "missing", file: recent });
+        else if (!pick) setPending(0);
         return;
       }
       setPending(file.pending);

@@ -8,10 +8,10 @@
 
 ## 安装与更新
 
-| 系统 | v1.2.2 安装包 | 安装方法 |
+| 系统 | v1.2.3 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.2/X-Plan_1.2.2_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.3/X-Plan_1.2.3_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.3/X-Plan_1.2.3_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.3/X-Plan_1.2.3_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.3/X-Plan_1.2.3_x64-setup.exe) | 运行安装程序，按提示完成安装 |
 
 **新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
@@ -47,6 +47,17 @@
 在笔记列表顶部点击「打开本地文件」，选择 UTF-8 编码的 Markdown 或 TXT。**笔记库自动保存，外部文件需要手动保存。** 点击「保存」会写回原文件。如果其他程序改动了文件，请用「另存为」保留编辑结果。要随笔记库迁移，Markdown 可点「存入笔记」，TXT 可点「创建 RTE 副本」。副本和原文件各自独立。
 
 ![本地 Markdown 文件的源码与预览分屏](docs/images/notebook-md.png)
+
+### 最近打开
+
+在本地文档名称旁点击「最近打开」，或点击笔记列表顶部的时钟图标。小窗口下按钮只显示时钟图标。弹出的列表按打开时间倒序排列，可按文件名或路径搜索，点击文件即可重新打开。切换前若有未保存的修改，可以保存、放弃修改或取消切换。
+
+![通过最近打开找回上午的第三份文档](docs/images/recent-files.png)
+
+- 从 v1.2.3 起记录最近成功打开的 50 个本地 Markdown 和 TXT 文件。重复打开会移到最上方，重启后仍可查看。升级前打开的文件不会自动出现。
+- 如果文件已移动或改名，点击原记录后选择「重新定位」。选中新位置并成功打开后，记录会随之更新。
+- 悬停后点击行尾的 × 可移除单条记录。点击「清空记录」需再次确认。这两种操作都不会删除本地文件。
+- 文件路径和打开时间仅保存在本机，不随 JSON 备份迁移。记录中不保存文件正文。
 
 ### 用 X-Plan 打开 .md
 

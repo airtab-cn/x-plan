@@ -1071,8 +1071,12 @@ button.group {
 .app:has(aside.railNav) {
   --sidebar-width: 66px;
 }
+.app.mac:has(aside.railNav) {
+  /* Native title bar controls occupy 54px with a 16px inset on each side. */
+  --sidebar-width: 86px;
+}
 .railNav .sideScroll {
-  padding: 0 10px 18px;
+  padding: 0 calc((var(--sidebar-width) - 46px) / 2) 18px;
 }
 .railNav :is(.grow, .count, .error, .truncate) {
   display: none;

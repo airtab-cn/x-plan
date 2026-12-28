@@ -2,6 +2,7 @@
 mod files;
 mod library;
 mod planner;
+mod recent;
 mod updates;
 use chrono::{Local, NaiveDate};
 use planner::{Item, Planner};
@@ -29,6 +30,7 @@ impl Store {
         conn.execute_batch("CREATE TABLE IF NOT EXISTS planner (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sent (key TEXT PRIMARY KEY, sent_at INTEGER NOT NULL);").map_err(message)?;
         library::init(&conn)?;
+        recent::init(&conn)?;
         let initial = serde_json::to_string(&Planner::default()).map_err(message)?;
         conn.execute("INSERT OR IGNORE INTO planner VALUES (1,0,?1)", [initial])
             .map_err(message)?;
@@ -222,6 +224,9 @@ fn main() {
             library::delete_folder,
             files::file_count,
             files::open_document,
+            recent::recent_files,
+            recent::forget_recent,
+            recent::clear_recent,
             files::save_file,
             files::export_file,
             files::markdown_default,

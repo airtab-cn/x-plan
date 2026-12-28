@@ -1,0 +1,217 @@
+.writer header > button.recentToggle:not(.control) {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 0 10px;
+  margin-left: 8px;
+  height: 31px;
+  color: var(--muted);
+  background: var(--subtle);
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.writer header > button.recentToggle:not(.control) svg:last-child {
+  width: 14px;
+}
+.recentToggle.recentMini {
+  border-radius: 7px;
+}
+.writer header > button.recentToggle:not(.control):is(:hover, [aria-expanded="true"]),
+.recentToggle.recentMini:is(:hover, [aria-expanded="true"]) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.recentBox {
+  position: fixed;
+  z-index: 20;
+  width: 426px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 16px 54px #13294424,
+    0 3px 10px #1329440c;
+  overflow: hidden;
+}
+.dark .recentBox {
+  background: #111214;
+  box-shadow: 0 15px 54px #000a;
+  border-color: #36383b;
+}
+.recentHeading {
+  font-size: 17px;
+  flex: none;
+  padding: 16px 17px 12px 20px;
+}
+.recentHeading strong {
+  font-weight: 600;
+}
+.recentHeading button {
+  color: var(--gray);
+  padding: 3px;
+}
+.recentFind {
+  color: var(--gray);
+  margin: 0 16px 4px;
+  gap: 9px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  padding: 0 11px;
+  border-radius: 8px;
+  height: 36px;
+  flex: none;
+  font-size: 14px;
+}
+.recentFind:focus-within {
+  border-color: var(--brand);
+}
+.recentFind input:focus-visible {
+  outline: none;
+}
+.recentFind input {
+  flex: 1;
+  color: var(--text);
+  outline: none;
+}
+.recentFind input::placeholder {
+  color: var(--gray);
+  opacity: 0.9;
+}
+.recentScroll {
+  padding: 0 9px 9px;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.recentDay {
+  font-size: 12.5px;
+  padding: 13px 12px 6px;
+  font-weight: 550;
+  color: var(--gray);
+}
+.recentRow {
+  position: relative;
+  color: var(--text);
+  border-radius: 9px;
+}
+.recentRow:is(:hover, :focus-within) {
+  background: var(--hover);
+}
+.recentFile {
+  height: 61px;
+  gap: 12px;
+  width: 100%;
+  padding: 0 13px 0 10px;
+  transition: padding-right 0.08s;
+}
+.recentGlyph {
+  width: 34px;
+  height: 37px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+  color: var(--brand);
+}
+.recentGlyph.txt {
+  background: #00c18918;
+  color: #00ac7b;
+}
+.recentCopy b {
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 22px;
+}
+.recentCopy small {
+  margin-left: 8px;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.recentDir {
+  direction: rtl;
+  text-align: left;
+  display: block;
+  color: var(--gray);
+  line-height: 19px;
+  font-size: 12.5px;
+  margin-top: 1px;
+}
+.recentFile time {
+  font-size: 12.5px;
+  color: var(--gray);
+  white-space: nowrap;
+}
+.recentRemove {
+  display: none;
+  align-items: center;
+  padding: 4px;
+  position: absolute;
+  right: 8px;
+  top: 19px;
+  color: var(--gray);
+  border-radius: 5px;
+}
+.recentRow:is(:hover, :focus-within) .recentRemove {
+  display: flex;
+}
+.recentRow:is(:hover, :focus-within) .recentFile {
+  padding-right: 39px;
+  color: var(--accent);
+}
+.recentRemove:hover {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.recentBottom {
+  font-size: 13px;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  flex: none;
+  height: 48px;
+  padding: 0 20px;
+  color: var(--gray);
+}
+.recentPrivacy {
+  gap: 7px;
+}
+.recentBottom button:hover {
+  text-decoration: underline;
+}
+.recentEmpty {
+  text-align: center;
+  font-size: 14px;
+  color: var(--gray);
+  padding: 34px 0 30px;
+}
+.recentEmpty svg {
+  margin: 0 auto 10px;
+}
+.recentBox mark {
+  background: #ffd4004a;
+  color: inherit;
+  border-radius: 3px;
+}
+@media (max-width: 1050px) {
+  .recentToggle span,
+  .recentToggle:not(.recentMini) svg:last-child,
+  .listHead small {
+    display: none;
+  }
+  .writer header > button.recentToggle:not(.control) {
+    margin-left: 2px;
+    padding: 0 6px;
+  }
+}
