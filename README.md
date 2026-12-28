@@ -8,16 +8,29 @@
 
 ## 安装与更新
 
-| 系统 | v1.2.0 安装包 | 安装方法 |
+| 系统 | v1.2.1 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.1/X-Plan_1.2.1_x64-setup.exe) | 运行安装程序，按提示完成安装 |
 
 **新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
 **已有旧版**　打开「设置 → 通用 → 检查更新」，确认目标版本后点「更新并重启」。从 v0.1.7 起可以跳过中间版本，直接安装最新稳定版。更早的版本请先手动安装。建议升级前在「数据迁移」中导出一次备份。
 
 应用会校验更新包签名和目标版本。从 v1.0.0 起，检查更新时优先访问 GitHub，连接失败时尝试 Gitee。首次安装时，macOS 包使用临时签名且未经 Apple 公证，Windows 包未使用 Authenticode 签名，系统可能提示无法验证发布者。请从上方发布页下载并核对 SHA-256。
+
+## 设置
+
+点击左下角的「设置」，在顶部切换分类。窗口较小时，只有下方的内容区滚动，关闭按钮始终可见。焦点在标签上时，按左右方向键切换，按 Esc 关闭设置。
+
+| 标签 | 可调整的内容 |
+| --- | --- |
+| 通用 | 系统提醒、关闭窗口后在后台运行、检查更新 |
+| 外观 | 明暗模式、便利贴风格、主题色、窗口背景与透明度 |
+| 笔记 | 新建格式、Markdown 显示模式、.md 默认应用 |
+| 数据迁移 | 导入或导出 JSON 备份 |
+
+![设置中的四个分类和固定的关闭按钮](docs/images/settings.png)
 
 ## 笔记
 
@@ -37,7 +50,7 @@
 
 ### 用 X-Plan 打开 .md
 
-安装时保留已有的默认打开方式。如需双击 .md 文件进入编辑器，在「设置 → 系统默认应用」操作。
+安装时保留已有的默认打开方式。如需双击 .md 文件进入编辑器，在「设置 → 笔记 → 系统默认应用」操作。
 
 - macOS 用户点击「设为默认应用」并按系统提示确认，也可以在访达中选中 .md 文件，进入「显示简介 → 打开方式」，选择 X-Plan 并点「全部更改」。
 - Windows 用户点击「打开系统设置」，搜索 `.md` 并选择 X-Plan。

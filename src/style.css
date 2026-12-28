@@ -1392,6 +1392,58 @@ button.swatch:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
+.modal[open]:has(> .settingsTabs) {
+  display: flex;
+  flex-direction: column;
+  width: 580px;
+  height: 450px;
+  overflow: hidden;
+}
+.modal:has(> .settingsTabs) .dialogHead {
+  margin-bottom: 12px;
+}
+.settingsTabs {
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.settingsTabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.settingsTabs button[aria-selected="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  border-color: var(--brand);
+}
+.settingsTabs + .preferences {
+  min-height: 0;
+  flex: 1;
+}
+.preferences [role="tabpanel"] {
+  height: 100%;
+  overflow: auto;
+  padding: 18px 5px 5px;
+}
+.preferences [role="tabpanel"] .preference {
+  min-height: 49px;
+}
+.preferences .preference h3 {
+  margin: 0;
+  color: inherit;
+}
+.settingsTabs ~ .error {
+  max-height: 20%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
 .preferences {
   border: 0;
   margin: 0;

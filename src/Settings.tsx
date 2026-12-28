@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Backup, Writing } from "./useNotebook";
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { Check, Download, ImagePlus, Moon, Sun, Upload } from "lucide-react";
+import {
+  Check,
+  Database,
+  Download,
+  ImagePlus,
+  Moon,
+  NotebookPen,
+  Palette,
+  Settings2,
+  Sun,
+  Upload,
+} from "lucide-react";
 import { palette, rainbow, type Appearance, type Planner } from "./model";
 
 export function ColorPicker({ value, change }: { value: number; change: (n: number) => void }) {
@@ -148,6 +159,7 @@ export function SettingsPanel({
   exported: () => void;
   error: (reason: string) => void;
 }) {
+  const [category, setCategory] = useState(0);
   const imageFile = useRef<HTMLInputElement>(null);
   const backupFile = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
@@ -226,163 +238,242 @@ export function SettingsPanel({
       </div>
     );
   }
-  return (
-    <fieldset className="preferences" disabled={pending || installing}>
-      <h3>外观</h3>
-      <div className="preference">
-        明暗模式
-        <div className="tabs flex">
-          {[false, true].map((dark) => (
-            <button
-              key={String(dark)}
-              className={dark === a.dark ? "chosen" : ""}
-              aria-pressed={dark === a.dark}
-              onClick={() => run(() => change({ dark }))}
-            >
-              {dark ? <Moon size={15} /> : <Sun size={15} />}
-              {dark ? "深色" : "浅色"}
-            </button>
-          ))}
+  const categories = [
+    [
+      "通用",
+      Settings2,
+      <>
+        <h3>提醒与后台</h3>
+        {(["notifications", "background"] as const).map((key, n) => (
+          <label className="preference" key={key}>
+            {n ? "关闭窗口后在后台运行" : "系统提醒"}
+            <input
+              type="checkbox"
+              checked={planner[key]}
+              onChange={() => run(() => update({ [key]: !planner[key] }))}
+            />
+          </label>
+        ))}
+        <p className="hint">按本机时间提醒。完全退出后暂停，重新打开时补发最近一小时内错过的提醒。</p>
+        <h3>软件更新</h3>
+        {versionControls}
+      </>,
+    ],
+    [
+      "外观",
+      Palette,
+      <>
+        <div className="preference">
+          明暗模式
+          <div className="tabs flex">
+            {[false, true].map((dark) => (
+              <button
+                key={String(dark)}
+                className={dark === a.dark ? "chosen" : ""}
+                aria-pressed={dark === a.dark}
+                onClick={() => run(() => change({ dark }))}
+              >
+                {dark ? <Moon size={15} /> : <Sun size={15} />}
+                {dark ? "深色" : "浅色"}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="preference">
-        便利贴风格
-        <div className="tabs flex" role="group" aria-label="便利贴风格">
-          {(["color", "paper"] as const).map((noteStyle) => (
-            <button
-              key={noteStyle}
-              className={noteStyle === a.noteStyle ? "chosen" : ""}
-              aria-pressed={noteStyle === a.noteStyle}
-              onClick={() => run(() => change({ noteStyle }))}
-            >
-              {noteStyle === "color" ? "彩色卡片" : "简约白底"}
-            </button>
-          ))}
+        <div className="preference">
+          便利贴风格
+          <div className="tabs flex" role="group" aria-label="便利贴风格">
+            {(["color", "paper"] as const).map((noteStyle) => (
+              <button
+                key={noteStyle}
+                className={noteStyle === a.noteStyle ? "chosen" : ""}
+                aria-pressed={noteStyle === a.noteStyle}
+                onClick={() => run(() => change({ noteStyle }))}
+              >
+                {noteStyle === "color" ? "彩色卡片" : "简约白底"}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="preference">
-        主题色
-        <ColorPicker value={a.theme} change={(theme) => run(() => change({ theme }))} />
-      </div>
-      {slider("windowTransparency", "窗口透明度")}
-      <div className="preference">
-        窗口背景
-        <div className="flex gap">
-          {(a.wallpaper || a.windowTransparency > 0) && (
-            <button
-              className="control"
-              onClick={() =>
-                run(() => change({ wallpaper: null, transparency: 80, windowTransparency: 0 }))
-              }
-            >
-              恢复默认背景
+        <div className="preference">
+          主题色
+          <ColorPicker value={a.theme} change={(theme) => run(() => change({ theme }))} />
+        </div>
+        {slider("windowTransparency", "窗口透明度")}
+        <div className="preference">
+          窗口背景
+          <div className="flex gap">
+            {(a.wallpaper || a.windowTransparency > 0) && (
+              <button
+                className="control"
+                onClick={() =>
+                  run(() => change({ wallpaper: null, transparency: 80, windowTransparency: 0 }))
+                }
+              >
+                恢复默认背景
+              </button>
+            )}
+            <button className="control" onClick={() => imageFile.current?.click()}>
+              <ImagePlus size={16} />
+              {a.wallpaper ? "更换图片" : "上传图片"}
             </button>
-          )}
-          <button className="control" onClick={() => imageFile.current?.click()}>
-            <ImagePlus size={16} />
-            {a.wallpaper ? "更换图片" : "上传图片"}
+            <input
+              ref={imageFile}
+              hidden
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void run(() => upload(file));
+              }}
+            />
+          </div>
+        </div>
+        {a.wallpaper && slider("transparency", "图片透明度")}
+      </>,
+    ],
+    [
+      "笔记",
+      NotebookPen,
+      <>
+        <div className="preference">
+          新建笔记格式
+          <div className="tabs flex">
+            {(["rte", "md"] as const).map((format) => (
+              <button
+                key={format}
+                className={writing.format === format ? "chosen" : ""}
+                aria-pressed={writing.format === format}
+                onClick={() => setWriting({ format })}
+              >
+                {format === "md" ? "Markdown" : "RTE"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="preference">
+          Markdown 显示模式
+          <div className="tabs flex">
+            {(["edit", "split", "preview"] as const).map((mode, i) => (
+              <button
+                key={mode}
+                className={writing.mode === mode ? "chosen" : ""}
+                aria-pressed={writing.mode === mode}
+                onClick={() => setWriting({ mode })}
+              >
+                {["编辑", "分屏", "预览"][i]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <h3>系统默认应用</h3>
+        <div className="preference">
+          Markdown 文档（.md）
+          <button className="control" onClick={() => run(() => invoke("markdown_default"))}>
+            {mac ? "设为默认应用" : "打开系统设置"}
+          </button>
+        </div>
+        <p className="hint">
+          {mac
+            ? "按 macOS 提示确认。也可以在访达的「显示简介 → 打开方式」中选择 X-Plan，点击「全部更改」。"
+            : "在 Windows 默认应用设置中搜索 .md，再选择 X-Plan。"}
+          不设置则沿用当前工具。
+        </p>
+      </>,
+    ],
+    [
+      "数据迁移",
+      Database,
+      <>
+        <div className="preference">
+          <h3>从备份恢复</h3>
+          <button className="control" onClick={() => backupFile.current?.click()}>
+            <Upload size={16} />
+            导入 JSON
           </button>
           <input
-            ref={imageFile}
+            ref={backupFile}
             hidden
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept=".json,application/json"
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
-              if (file) void run(() => upload(file));
+              if (file) void run(() => importJson(file));
             }}
           />
         </div>
-      </div>
-      {a.wallpaper && slider("transparency", "图片透明度")}
-      <h3>笔记</h3>
-      <div className="preference">
-        新建笔记格式
-        <div className="tabs flex">
-          {(["rte", "md"] as const).map((format) => (
-            <button
-              key={format}
-              className={writing.format === format ? "chosen" : ""}
-              aria-pressed={writing.format === format}
-              onClick={() => setWriting({ format })}
-            >
-              {format === "md" ? "Markdown" : "RTE"}
-            </button>
-          ))}
+        <p className="hint">选择 X-Plan 导出的 JSON 文件。确认导入后将替换本机数据，建议先导出备份。</p>
+        <div className="preference">
+          <h3>备份到本机</h3>
+          <button
+            className="control primary"
+            onClick={() =>
+              run(async () => {
+                if ((await flush()) && (await invoke("export_backup"))) exported();
+              })
+            }
+          >
+            <Download size={16} />
+            导出 JSON
+          </button>
         </div>
+        <p className="hint">
+          清单、任务、日程、便利贴、笔记和设置会保存到一个 JSON 文件，支持 Mac 与 Windows 互迁。
+        </p>
+      </>,
+    ],
+  ] as const;
+  return (
+    <>
+      <div className="settingsTabs flex" role="tablist" aria-label="设置分类">
+        {categories.map(([name, Icon], i) => (
+          <button
+            key={name}
+            id={"settings-tab-" + i}
+            role="tab"
+            aria-selected={category === i}
+            aria-controls={"settings-panel-" + i}
+            tabIndex={category === i ? 0 : -1}
+            disabled={installing}
+            onClick={() => {
+              setCategory(i);
+              error("");
+            }}
+            onKeyDown={(e) => {
+              const count = categories.length;
+              const keys: Record<string, number> = {
+                ArrowLeft: (i + count - 1) % count,
+                ArrowRight: (i + 1) % count,
+                Home: 0,
+                End: count - 1,
+              };
+              const next = keys[e.key];
+              if (next === undefined) return;
+              e.preventDefault();
+              const tab = document.getElementById("settings-tab-" + next)!;
+              tab.focus();
+              tab.click();
+            }}
+          >
+            <Icon size={17} />
+            {name}
+          </button>
+        ))}
       </div>
-      <div className="preference">
-        Markdown 显示模式
-        <div className="tabs flex">
-          {(["edit", "split", "preview"] as const).map((mode, i) => (
-            <button
-              key={mode}
-              className={writing.mode === mode ? "chosen" : ""}
-              aria-pressed={writing.mode === mode}
-              onClick={() => setWriting({ mode })}
-            >
-              {["编辑", "分屏", "预览"][i]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <h3>系统默认应用</h3>
-      <div className="preference">
-        Markdown 文档（.md）
-        <button className="control" onClick={() => run(() => invoke("markdown_default"))}>
-          {mac ? "设为默认应用" : "打开系统设置"}
-        </button>
-      </div>
-      <p className="hint">
-        {mac
-          ? "按 macOS 提示确认。也可以在访达的「显示简介 → 打开方式」中选择 X-Plan，点击「全部更改」。"
-          : "在 Windows 默认应用设置中搜索 .md，再选择 X-Plan。"}
-        不设置则沿用当前工具。
-      </p>
-      <h3>通用</h3>
-      {versionControls}
-      {(["notifications", "background"] as const).map((key, n) => (
-        <label className="preference" key={key}>
-          {n ? "关闭窗口后在后台运行" : "系统提醒"}
-          <input
-            type="checkbox"
-            checked={planner[key]}
-            onChange={() => run(() => update({ [key]: !planner[key] }))}
-          />
-        </label>
-      ))}
-      <p className="hint">按本机时间提醒。完全退出后暂停，重新打开时补发最近一小时内错过的提醒。</p>
-      <h3>数据迁移</h3>
-      <p className="hint">用 JSON 迁移清单、任务、日程、便利贴、笔记和设置。</p>
-      <div className="flex gap">
-        <button className="control" onClick={() => backupFile.current?.click()}>
-          <Upload size={16} />
-          导入 JSON
-        </button>
-        <input
-          ref={backupFile}
-          hidden
-          type="file"
-          accept=".json,application/json"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) void run(() => importJson(file));
-          }}
-        />
-        <button
-          className="control primary"
-          onClick={() =>
-            run(async () => {
-              if ((await flush()) && (await invoke("export_backup"))) exported();
-            })
-          }
-        >
-          <Download size={16} />
-          导出 JSON
-        </button>
-      </div>
-    </fieldset>
+      <fieldset className="preferences" disabled={pending || installing}>
+        {categories.map(([name, , content], i) => (
+          <section
+            key={name}
+            role="tabpanel"
+            id={"settings-panel-" + i}
+            aria-labelledby={"settings-tab-" + i}
+            hidden={i !== category}
+          >
+            {content}
+          </section>
+        ))}
+      </fieldset>
+    </>
   );
 }
