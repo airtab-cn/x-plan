@@ -44,6 +44,7 @@ export interface Appearance {
   windowTransparency: number;
 }
 export interface Planner {
+  writing: import("./useNotebook").Writing;
   appearance: Appearance;
   version: number;
   lists: List[];

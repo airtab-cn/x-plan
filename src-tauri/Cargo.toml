@@ -1,6 +1,6 @@
 [package]
 name = "x-plan"
-version = "1.1.2"
+version = "1.2.0"
 edition = "2021"
 
 [build-dependencies]
@@ -19,3 +19,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
 rusqlite = { version = "0.41.1", features = ["bundled"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSWorkspace", "block2", "objc2-uniform-type-identifiers"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSBundle", "NSURL", "NSString"] }
+objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["UTType"] }
+objc2 = "0.6"

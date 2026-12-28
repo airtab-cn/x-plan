@@ -1,23 +1,48 @@
 # X-Plan
 
-一款面向 macOS 和 Windows 的本地日程、任务与便利贴工具。把今天要做的事和可用时间放在同一屏，按清单颜色区分项目、会议和私人安排。无需注册，离线也能查看和编辑日程。
+一款面向 macOS 和 Windows 的本地日程、任务、便利贴与笔记工具。把今天要做的事和可用时间放在同一屏，按清单颜色区分项目、会议和私人安排。无需注册，离线也能安排日程、写富文本笔记和编辑 Markdown 文档。
 
-[下载正式版 · GitHub](https://github.com/airtab-cn/x-plan/releases/latest) · [下载正式版 · Gitee](https://gitee.com/lytcreate/x-plan/releases) · [安装与更新](#安装与更新) · [开发与构建](#开发与构建)
+[下载正式版 · GitHub](https://github.com/airtab-cn/x-plan/releases/latest) · [下载正式版 · Gitee](https://gitee.com/lytcreate/x-plan/releases) · [安装与更新](#安装与更新) · [笔记](#笔记) · [开发与构建](#开发与构建)
 
 ![今天视图中的任务清单、优先级和时间轴](docs/images/today.png)
 
 ## 安装与更新
 
-| 系统 | v1.1.2 安装包 | 安装方法 |
+| 系统 | v1.2.0 安装包 | 安装方法 |
 | --- | --- | --- |
-| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
-| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.1.2/X-Plan_1.1.2_x64-setup.exe) | 运行安装程序，按提示完成安装 |
+| macOS · Apple 芯片和 Intel | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_universal.dmg) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_universal.dmg) | 打开 DMG，把 X-Plan 拖入「应用程序」，从该目录启动 |
+| Windows · x64 | [GitHub 下载](https://github.com/airtab-cn/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_x64-setup.exe) · [Gitee 下载](https://gitee.com/lytcreate/x-plan/releases/download/v1.2.0/X-Plan_1.2.0_x64-setup.exe) | 运行安装程序，按提示完成安装 |
 
 **新版提醒**　从 v1.1.1 起，应用启动时和运行期间每隔 6 小时会静默检查更新。发现新版本时，左下角版本号旁会出现红点，悬停可查看新版本号，点击可打开更新窗口。侧栏收起时，红点显示在设置图标上。只有点击「更新并重启」后才会下载安装。
 
 **已有旧版**　打开「设置 → 通用 → 检查更新」，确认目标版本后点「更新并重启」。从 v0.1.7 起可以跳过中间版本，直接安装最新稳定版。更早的版本请先手动安装。建议升级前在「数据迁移」中导出一次备份。
 
 应用会校验更新包签名和目标版本。从 v1.0.0 起，检查更新时优先访问 GitHub，连接失败时尝试 Gitee。首次安装时，macOS 包使用临时签名且未经 Apple 公证，Windows 包未使用 Authenticode 签名，系统可能提示无法验证发布者。请从上方发布页下载并核对 SHA-256。
+
+## 笔记
+
+在左侧选择「笔记」，「我的清单」会切换为「笔记文件夹」。点「+」直接写一篇笔记，也可以先建文件夹。回到「随手记」或日历时，左栏会恢复任务清单。普通启动仍默认进入「随手记」。
+
+- **整理与查找**　可按标题和正文搜索、置顶常用笔记，或把笔记拖到文件夹。删除文件夹时，里面的笔记移到「未归档」。
+- **RTE 富文本**　用工具栏设置标题、文字颜色、高亮、列表、引用和表格。导出为 TXT 时只保留文字和换行，原笔记保留排版。
+- **Markdown**　可以只看预览、编辑源码或左右分屏。在「设置 → 笔记」中选择新建格式和 Markdown 默认显示模式。新建 Markdown 时直接进入编辑。预览不会执行 HTML 或自动加载外部图片。
+
+![RTE 富文本编辑器与笔记文件夹](docs/images/notebook-rte.png)
+
+### 编辑本地文件
+
+在笔记列表顶部点击「打开本地文件」，选择 UTF-8 编码的 Markdown 或 TXT。**笔记库自动保存，外部文件需要手动保存。** 点击「保存」会写回原文件。如果其他程序改动了文件，请用「另存为」保留编辑结果。要随笔记库迁移，Markdown 可点「存入笔记」，TXT 可点「创建 RTE 副本」。副本和原文件各自独立。
+
+![本地 Markdown 文件的源码与预览分屏](docs/images/notebook-md.png)
+
+### 用 X-Plan 打开 .md
+
+安装时保留已有的默认打开方式。如需双击 .md 文件进入编辑器，在「设置 → 系统默认应用」操作。
+
+- macOS 用户点击「设为默认应用」并按系统提示确认，也可以在访达中选中 .md 文件，进入「显示简介 → 打开方式」，选择 X-Plan 并点「全部更改」。
+- Windows 用户点击「打开系统设置」，搜索 `.md` 并选择 X-Plan。
+
+只有 .md 提供系统关联。TXT 和 RTE 不更改默认应用，这项系统选择也不会随 JSON 备份迁移。
 
 ## 便利贴
 
@@ -49,9 +74,9 @@ v1.1.2 更新了赤、橙、黄、绿、青、蓝、紫七种主色，蓝色保�
 
 ## 数据与隐私
 
-日程和便利贴保存在本机 SQLite 数据库。换电脑时，在「设置 → 数据迁移」导出 JSON，再到另一台电脑导入。备份包含清单、任务、日程、便利贴、外观设置和背景图片，支持 Mac 与 Windows 互迁。两台电脑都请使用 v1.1.0 或更高版本，以保留便利贴。
+日程、便利贴和笔记保存在本机 SQLite 数据库。换电脑时，在「设置 → 数据迁移」导出 JSON，再到另一台电脑导入。备份包含清单、任务、日程、便利贴、笔记及文件夹、编辑偏好、外观设置和背景图片，不包含笔记库外的本地文件。跨平台迁移笔记时，两台电脑都请使用 v1.2.0 或更高版本。
 
-**确认导入会替换目标电脑上的现有数据。** 旧备份中没有便利贴，导入后便利贴列表会清空。请先备份目标电脑上的内容。数据库和导出的 JSON 没有应用层加密，请妥善保管，不要把备份上传到公开仓库。
+**请先备份目标电脑上的内容。** 确认导入会替换日程、任务、便利贴和设置。包含笔记库的备份也会替换本机笔记库，导入不含笔记库的旧备份则保留已有笔记。旧备份中没有便利贴时，便利贴列表会清空。数据库和导出的 JSON 没有应用层加密，请妥善保管，不要把备份上传到公开仓库。
 
 ## 常用快捷键
 
@@ -61,9 +86,11 @@ v1.1.2 更新了赤、橙、黄、绿、青、蓝、紫七种主色，蓝色保�
 | 新建 | ⌘ N | Ctrl N |
 | 搜索 | ⌘ K | Ctrl K |
 | 设置 | ⌘ , | Ctrl , |
-| 保存 | ⌘ Enter | Ctrl Enter |
+| 保存表单 | ⌘ Enter | Ctrl Enter |
+| 笔记页打开文件 | ⌘ O | Ctrl O |
+| 保存笔记或当前文件 | ⌘ S | Ctrl S |
 
-在便利贴页面，新建和搜索快捷键分别用于新建便利贴和聚焦页内搜索框。
+在便利贴和笔记页面，新建和搜索快捷键作用于当前页面。笔记页新建时使用设置中选择的格式。
 
 ## 开发与构建
 

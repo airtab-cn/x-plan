@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Backup, Writing } from "./useNotebook";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { Check, Download, ImagePlus, Moon, Sun, Upload } from "lucide-react";
 import { palette, rainbow, type Appearance, type Planner } from "./model";
@@ -40,7 +41,7 @@ function readImage(file: File) {
   });
 }
 
-export function useUpdates() {
+export function useUpdates(guard: () => Promise<boolean>) {
   const busy = useRef(false);
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -72,7 +73,7 @@ export function useUpdates() {
   }, [check]);
 
   async function install() {
-    if (!available || busy.current) return;
+    if (!available || busy.current || !(await guard())) return;
     busy.current = true;
     setInstalling(true);
     setStatus("正在下载更新…");
@@ -133,6 +134,7 @@ export function SettingsPanel({
   setPreview,
   restore,
   exported,
+  flush,
   error,
 }: {
   versionControls: ReactNode;
@@ -141,7 +143,8 @@ export function SettingsPanel({
   update: (changes: Partial<Planner>) => Promise<void>;
   preview?: Appearance;
   setPreview: (appearance?: Appearance) => void;
-  restore: (p: Planner) => void;
+  restore: (p: Backup) => void;
+  flush: () => Promise<boolean>;
   exported: () => void;
   error: (reason: string) => void;
 }) {
@@ -149,6 +152,10 @@ export function SettingsPanel({
   const backupFile = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const { appearance: a } = planner;
+  const writing = planner.writing ?? { format: "rte", mode: "preview" };
+  const setWriting = (patch: Partial<Writing>) =>
+    run(() => update({ writing: { ...writing, ...patch } }));
+  const mac = navigator.platform.startsWith("Mac");
   async function run(fn: () => Promise<void>) {
     setPending(true);
     error("");
@@ -176,6 +183,13 @@ export function SettingsPanel({
       if (data.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.lists)) throw Error();
       if (data.notes !== undefined && !Array.isArray(data.notes)) throw Error();
       if (data.appearance?.wallpaper != null) await checkImage(data.appearance.wallpaper);
+      if (data.library !== undefined) {
+        const lib = data.library;
+        if (lib?.version !== 1 || !Array.isArray(lib.folders) || !Array.isArray(lib.documents))
+          throw Error();
+        const { validateRich } = await import("./Writers");
+        for (const doc of lib.documents) if (doc.kind === "rte") validateRich(doc.body);
+      }
       restore(data);
     } catch {
       error("无法读取 X-Plan 数据，请检查 JSON 文件和背景图片。");
@@ -282,6 +296,50 @@ export function SettingsPanel({
         </div>
       </div>
       {a.wallpaper && slider("transparency", "图片透明度")}
+      <h3>笔记</h3>
+      <div className="preference">
+        新建笔记格式
+        <div className="tabs flex">
+          {(["rte", "md"] as const).map((format) => (
+            <button
+              key={format}
+              className={writing.format === format ? "chosen" : ""}
+              aria-pressed={writing.format === format}
+              onClick={() => setWriting({ format })}
+            >
+              {format === "md" ? "Markdown" : "RTE"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="preference">
+        Markdown 显示模式
+        <div className="tabs flex">
+          {(["edit", "split", "preview"] as const).map((mode, i) => (
+            <button
+              key={mode}
+              className={writing.mode === mode ? "chosen" : ""}
+              aria-pressed={writing.mode === mode}
+              onClick={() => setWriting({ mode })}
+            >
+              {["编辑", "分屏", "预览"][i]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <h3>系统默认应用</h3>
+      <div className="preference">
+        Markdown 文档（.md）
+        <button className="control" onClick={() => run(() => invoke("markdown_default"))}>
+          {mac ? "设为默认应用" : "打开系统设置"}
+        </button>
+      </div>
+      <p className="hint">
+        {mac
+          ? "按 macOS 提示确认。也可以在访达的「显示简介 → 打开方式」中选择 X-Plan，点击「全部更改」。"
+          : "在 Windows 默认应用设置中搜索 .md，再选择 X-Plan。"}
+        不设置则沿用当前工具。
+      </p>
       <h3>通用</h3>
       {versionControls}
       {(["notifications", "background"] as const).map((key, n) => (
@@ -296,7 +354,7 @@ export function SettingsPanel({
       ))}
       <p className="hint">按本机时间提醒。完全退出后暂停，重新打开时补发最近一小时内错过的提醒。</p>
       <h3>数据迁移</h3>
-      <p className="hint">用 JSON 迁移清单、任务、日程、便利贴和设置。</p>
+      <p className="hint">用 JSON 迁移清单、任务、日程、便利贴、笔记和设置。</p>
       <div className="flex gap">
         <button className="control" onClick={() => backupFile.current?.click()}>
           <Upload size={16} />
@@ -317,7 +375,7 @@ export function SettingsPanel({
           className="control primary"
           onClick={() =>
             run(async () => {
-              if (await invoke("export_backup")) exported();
+              if ((await flush()) && (await invoke("export_backup"))) exported();
             })
           }
         >

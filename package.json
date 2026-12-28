@@ -1,6 +1,6 @@
 {
   "name": "x-plan",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,27 @@
     "release": "node scripts/release.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
     "@tauri-apps/api": "2.13.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-highlight": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/extension-text-style": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "codemirror": "6.0.2",
     "lucide-react": "0.577.0",
     "lunar-typescript": "1.8.8",
+    "markdown-it": "14.4.1",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.0",
+    "@types/markdown-it": "14.2.0",
     "@types/react": "19.1.9",
     "@types/react-dom": "19.1.6",
     "typescript": "5.9.3",

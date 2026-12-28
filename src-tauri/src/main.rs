@@ -1,4 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod files;
+mod library;
 mod planner;
 mod updates;
 use chrono::{Local, NaiveDate};
@@ -26,6 +28,7 @@ impl Store {
     fn open(conn: Connection) -> Result<Self, String> {
         conn.execute_batch("CREATE TABLE IF NOT EXISTS planner (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS sent (key TEXT PRIMARY KEY, sent_at INTEGER NOT NULL);").map_err(message)?;
+        library::init(&conn)?;
         let initial = serde_json::to_string(&Planner::default()).map_err(message)?;
         conn.execute("INSERT OR IGNORE INTO planner VALUES (1,0,?1)", [initial])
             .map_err(message)?;
@@ -45,10 +48,18 @@ impl Store {
     }
 
     fn save(&mut self, revision: i64, planner: Planner) -> Result<i64, String> {
+        self.restore(revision, planner, None)
+    }
+    fn restore(
+        &mut self,
+        revision: i64,
+        planner: Planner,
+        library: Option<library::Library>,
+    ) -> Result<i64, String> {
         planner.validate()?;
         let json = serde_json::to_string(&planner).map_err(message)?;
-        let written = self
-            .conn
+        let tx = self.conn.transaction().map_err(message)?;
+        let written = tx
             .execute(
                 "UPDATE planner SET body=?1, revision=revision+1 WHERE id=1 AND revision=?2",
                 params![json, revision],
@@ -57,6 +68,10 @@ impl Store {
         if written == 0 {
             return Err("日程已更新，请重新打开后再编辑".into());
         }
+        if let Some(lib) = library {
+            library::replace(&tx, &lib)?;
+        }
+        tx.commit().map_err(message)?;
         self.planner = planner;
         self.revision = revision + 1;
         Ok(self.revision)
@@ -129,6 +144,19 @@ fn save(state: State<Database>, revision: i64, planner: Planner) -> Result<i64, 
 }
 
 #[tauri::command]
+fn restore_backup(
+    state: State<Database>,
+    revision: i64,
+    planner: Planner,
+    library: Option<library::Library>,
+) -> Result<i64, String> {
+    state
+        .lock()
+        .map_err(message)?
+        .restore(revision, planner, library)
+}
+
+#[tauri::command]
 async fn export_backup(app: AppHandle, state: State<'_, Database>) -> Result<bool, String> {
     let file = app
         .dialog()
@@ -138,8 +166,13 @@ async fn export_backup(app: AppHandle, state: State<'_, Database>) -> Result<boo
         .blocking_save_file();
     let Some(file) = file else { return Ok(false) };
     let path = file.into_path().map_err(message)?;
-    let bytes =
-        serde_json::to_vec_pretty(&state.lock().map_err(message)?.planner).map_err(message)?;
+    let bytes = {
+        let db = state.lock().map_err(message)?;
+        let mut backup = serde_json::to_value(&db.planner).map_err(message)?;
+        backup["library"] =
+            serde_json::to_value(library::read(&db.conn, None)?).map_err(message)?;
+        serde_json::to_vec_pretty(&backup).map_err(message)?
+    };
     use std::io::Write;
     let mut temp =
         tempfile::NamedTempFile::new_in(path.parent().ok_or("无法访问目录")?).map_err(message)?;
@@ -161,23 +194,49 @@ fn reveal(app: &AppHandle, quick: bool) {
 }
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            files::enqueue(
+                app,
+                args.into_iter()
+                    .skip(1)
+                    .map(|arg| std::path::Path::new(&cwd).join(arg)),
+            );
             reveal(app, false)
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(files::Files::default())
         .manage(updates::PendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
             load,
             save,
             export_backup,
+            restore_backup,
+            library::notebook,
+            library::get_document,
+            library::save_document,
+            library::delete_document,
+            library::save_folder,
+            library::delete_folder,
+            files::file_count,
+            files::open_document,
+            files::save_file,
+            files::export_file,
+            files::markdown_default,
+            files::open_article_link,
+            files::mark_dirty,
+            files::finish_quit,
             updates::open_repository,
             updates::check_update,
             updates::install_update
         ])
         .setup(|app| {
+            files::enqueue(
+                app.handle(),
+                std::env::args_os().skip(1).map(std::path::PathBuf::from),
+            );
             let dir = app.path().app_data_dir()?;
             fs::create_dir_all(&dir)?;
             let mut db = Store::open(Connection::open(dir.join("planner.sqlite3"))?)?;
@@ -226,12 +285,24 @@ fn main() {
                 {
                     api.prevent_close();
                     let _ = window.hide();
+                } else if files::guard(window.app_handle()) {
+                    api.prevent_close();
                 }
             }
         })
         .build(tauri::generate_context!())
         .expect("X-Plan 启动失败")
         .run(|_app, _event| {
+            if let tauri::RunEvent::ExitRequested { api, .. } = &_event {
+                if files::guard(_app) {
+                    api.prevent_exit();
+                }
+            }
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls, .. } = &_event {
+                files::enqueue(_app, urls.iter().filter_map(|url| url.to_file_path().ok()));
+                reveal(_app, false);
+            }
             #[cfg(target_os = "macos")]
             if matches!(_event, tauri::RunEvent::Reopen { .. }) {
                 reveal(_app, false);

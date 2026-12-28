@@ -21,12 +21,15 @@ import {
   Settings,
   SlidersHorizontal,
   StickyNote,
+  NotebookPen,
   Trash2,
   X,
 } from "lucide-react";
 import { Arrows, Calendar, FestivalTag, MiniCalendar, Timeline, type Mode } from "./Calendar";
 import { Detail, Editor, Modal, modifier } from "./Editor";
 import Notes from "./Notes";
+import Notebook, { Folders, NotebookDialog } from "./Notebook";
+import { useNotebook, type Backup } from "./useNotebook";
 import Tasks from "./Tasks";
 import { ColorPicker, SettingsPanel, useUpdates, VersionControls } from "./Settings";
 import {
@@ -63,6 +66,7 @@ type Dialog =
 type Draft = { item: Item; original?: Item; series?: boolean };
 const nav = [
   ["便利贴", StickyNote],
+  ["笔记", NotebookPen],
   [inbox.name, Inbox],
   ["今天", CalendarCheck2],
   ["最近 7 天", CalendarRange],
@@ -77,7 +81,7 @@ function App() {
   const [date, setDate] = useState(today);
   const [page, setPage] = useState(inbox.name);
   const [mode, setMode] = useState<Mode>("周");
-  const [collapsed, setCollapsed] = useState(false);
+  const [sidebarHidden, setCollapsed] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
   const [tagHidden, setTagHidden] = useState(false);
   const [query, setQuery] = useState("");
@@ -85,18 +89,31 @@ function App() {
   const [showFilters, setShowFilters] = useState(false);
   const [filter, setFilter] = useState("全部");
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const updates = useUpdates();
-  const { available, installing } = updates;
-  const updateHint = available ? "发现新版本 v" + available : "";
+
   const [draft, setDraft] = useState<Draft | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
   const [listName, setListName] = useState("");
   const [color, setColor] = useState(0);
   const [preview, setPreview] = useState<Appearance>();
-  const [backup, setBackup] = useState<Planner>();
+  const [backup, setBackup] = useState<Backup>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const writing = snapshot?.planner.writing ?? { format: "rte", mode: "preview" };
+  const inBook = page === "笔记";
+  const book = useNotebook(
+    inBook,
+    writing,
+    () => {
+      setPage("笔记");
+      setSelected(null);
+    },
+    setMessage,
+  );
+  const collapsed = sidebarHidden || (inBook && book.wide);
+  const updates = useUpdates(book.guard);
+  const { available, installing } = updates;
+  const updateHint = available ? "发现新版本 v" + available : "";
   const saving = useRef(false);
   const request = useRef(0);
   const calendar = page === "日历";
@@ -139,6 +156,13 @@ function App() {
     setError("");
   };
   function go(target: string) {
+    if (inBook && target !== page) {
+      void book.run(() => navigate(target));
+      return;
+    }
+    navigate(target);
+  }
+  function navigate(target: string) {
     setPage(target);
     setSelected(null);
     setFilter("全部");
@@ -175,6 +199,24 @@ function App() {
         return;
       }
       if (!snapshot || dialog || draft || !(e.metaKey || e.ctrlKey)) return;
+      if (inBook && ["k", "n", "o", "s"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        switch (e.key.toLowerCase()) {
+          case "k":
+            book.find();
+            break;
+          case "n":
+            book.create(writing.format);
+            break;
+          case "o":
+            book.open(true);
+            break;
+          case "s":
+            void book.flush(true);
+            break;
+        }
+        return;
+      }
       switch (e.key.toLowerCase()) {
         case "k":
           e.preventDefault();
@@ -203,7 +245,16 @@ function App() {
     if (saving.current) return;
     saving.current = true;
     try {
-      await invoke("save", { revision, planner: next });
+      if (dialog === "restore" && backup) {
+        if (!(await book.guard())) return;
+        const { library, ...data } = backup;
+        await invoke("restore_backup", {
+          revision,
+          planner: { ...data, writing: data.writing ?? writing },
+          library: library ?? null,
+        });
+        book.reset();
+      } else await invoke("save", { revision, planner: next });
       await refresh();
       if (dialog !== "settings") close();
       after?.();
@@ -408,6 +459,8 @@ function App() {
           ["新建", modifier + " N"],
           ["搜索", modifier + " K"],
           ["设置", modifier + " ,"],
+          ["在笔记中打开本地文件", modifier + " O"],
+          ["保存文档", modifier + " S"],
           ["保存", modifier + " Enter"],
         ].map(([name, key]) => (
           <div className="option" key={name}>
@@ -431,6 +484,7 @@ function App() {
               setBackup(p);
               setDialog("restore");
             }}
+            flush={() => book.flush()}
             exported={() => {
               close();
               setMessage("已导出全部数据和设置");
@@ -442,7 +496,14 @@ function App() {
           <>
             <p>
               将导入 {backup!.lists.length} 个清单和 {backup!.items.length} 条任务与日程、
-              {backup!.notes?.length ?? 0} 张便利贴，并替换本机的全部数据、设置和背景图片。
+              {backup!.notes?.length ?? 0} 张便利贴，替换现有日程、清单、便利贴、设置和背景图片。
+              {backup!.library
+                ? "笔记库将替换为 " +
+                  backup!.library.folders.length +
+                  " 个文件夹和 " +
+                  backup!.library.documents.length +
+                  " 篇笔记。"
+                : "旧备份未包含笔记库，现有笔记和文件夹将保留。"}
             </p>
             {actions(
               <button
@@ -539,7 +600,13 @@ function App() {
       <aside className={collapsed ? "railNav" : ""}>
         <div className="top" data-tauri-drag-region="">
           <span className="grow" data-tauri-drag-region="" />
-          <button title={collapsed ? "展开侧栏" : "收起侧栏"} onClick={() => setCollapsed(!collapsed)}>
+          <button
+            title={collapsed ? "展开侧栏" : "收起侧栏"}
+            onClick={() => {
+              if (inBook && book.wide) book.expand();
+              setCollapsed(!collapsed);
+            }}
+          >
             <PanelLeft />
           </button>
         </div>
@@ -548,7 +615,10 @@ function App() {
             className="search flex"
             title="搜索"
             aria-label="搜索"
-            onClick={() => setDialog("search")}
+            onClick={() => {
+              if (inBook) book.find();
+              else setDialog("search");
+            }}
           >
             <Search size={17} />
             {!collapsed && "搜索"}
@@ -565,7 +635,7 @@ function App() {
               {!collapsed && name}
               <span className="grow" />
               <span className="count">
-                {(!["便利贴", "日历", "已完成"].includes(name) && count(name)) || ""}
+                {(!["便利贴", "笔记", "日历", "已完成"].includes(name) && count(name)) || ""}
               </span>
             </button>
           ))}
@@ -582,84 +652,92 @@ function App() {
               <span className="error">{count("逾期")}</span>
             </button>
           )}
-          <div className="group flex">
-            {!collapsed && (calendar ? "日历分类" : "我的清单")}
-            <span className="grow" />
-            <button title="新建清单" onClick={() => setDialog("newList")}>
-              <Plus />
-            </button>
-          </div>
-          {lists.map((l) => (
-            <div className="listRow" key={l.id}>
-              <button
-                title={l.name}
-                aria-label={l.name}
-                className={"nav " + (activeList === l ? "sel" : "")}
-                onClick={() =>
-                  calendar
-                    ? setHidden(
-                        hidden.includes(l.id) ? hidden.filter((id) => id !== l.id) : [...hidden, l.id],
-                      )
-                    : go("list:" + l.id)
-                }
-              >
-                {calendar ? (
-                  <span
-                    className="check checked"
-                    style={{ background: palette[l.color][0], width: 16, height: 16 }}
-                  >
-                    {!hidden.includes(l.id) && <Check size={13} />}
-                  </span>
-                ) : (
-                  <i className="point" style={colors(l.color)} />
-                )}
-                <span className="truncate">{l.name}</span>
+          {inBook ? (
+            <Folders book={book} collapsed={collapsed} />
+          ) : (
+            <>
+              <div className="group flex">
+                {!collapsed && (calendar ? "日历分类" : "我的清单")}
                 <span className="grow" />
-                {!calendar && <span className="count">{count("list:" + l.id) || ""}</span>}
-              </button>
-              {!collapsed && (
-                <button
-                  className="deleteList"
-                  title={`删除清单「${l.name}」`}
-                  onClick={() => {
-                    setDeletingId(l.id);
-                    setDialog("deleteList");
-                  }}
-                >
-                  <Trash2 size={16} />
+                <button title="新建清单" onClick={() => setDialog("newList")}>
+                  <Plus />
                 </button>
-              )}
-            </div>
-          ))}
-          {calendar
-            ? !collapsed && <MiniCalendar date={date} today={today} select={setDate} />
-            : tags.length > 0 && (
-                <>
+              </div>
+              {lists.map((l) => (
+                <div className="listRow" key={l.id}>
                   <button
-                    className="group flex"
-                    title="标签"
-                    aria-expanded={!tagHidden}
-                    onClick={() => setTagHidden(!tagHidden)}
+                    title={l.name}
+                    aria-label={l.name}
+                    className={"nav " + (activeList === l ? "sel" : "")}
+                    onClick={() =>
+                      calendar
+                        ? setHidden(
+                            hidden.includes(l.id)
+                              ? hidden.filter((id) => id !== l.id)
+                              : [...hidden, l.id],
+                          )
+                        : go("list:" + l.id)
+                    }
                   >
-                    {!collapsed && "标签"}
-                    <span className="grow" />
-                    <ChevronDown size={15} />
-                  </button>
-                  {!tagHidden &&
-                    tags.map((t) => (
-                      <button
-                        key={t}
-                        title={"#" + t}
-                        aria-label={"#" + t}
-                        className={"nav " + (page === "#" + t ? "sel" : "")}
-                        onClick={() => go("#" + t)}
+                    {calendar ? (
+                      <span
+                        className="check checked"
+                        style={{ background: palette[l.color][0], width: 16, height: 16 }}
                       >
-                        <Hash />
-                        <span className="truncate">{t}</span>
+                        {!hidden.includes(l.id) && <Check size={13} />}
+                      </span>
+                    ) : (
+                      <i className="point" style={colors(l.color)} />
+                    )}
+                    <span className="truncate">{l.name}</span>
+                    <span className="grow" />
+                    {!calendar && <span className="count">{count("list:" + l.id) || ""}</span>}
+                  </button>
+                  {!collapsed && (
+                    <button
+                      className="deleteList"
+                      title={`删除清单「${l.name}」`}
+                      onClick={() => {
+                        setDeletingId(l.id);
+                        setDialog("deleteList");
+                      }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
+                </div>
+              ))}
+              {calendar
+                ? !collapsed && <MiniCalendar date={date} today={today} select={setDate} />
+                : tags.length > 0 && (
+                    <>
+                      <button
+                        className="group flex"
+                        title="标签"
+                        aria-expanded={!tagHidden}
+                        onClick={() => setTagHidden(!tagHidden)}
+                      >
+                        {!collapsed && "标签"}
+                        <span className="grow" />
+                        <ChevronDown size={15} />
                       </button>
-                    ))}
-                </>
-              )}
+                      {!tagHidden &&
+                        tags.map((t) => (
+                          <button
+                            key={t}
+                            title={"#" + t}
+                            aria-label={"#" + t}
+                            className={"nav " + (page === "#" + t ? "sel" : "")}
+                            onClick={() => go("#" + t)}
+                          >
+                            <Hash />
+                            <span className="truncate">{t}</span>
+                          </button>
+                        ))}
+                    </>
+                  )}
+            </>
+          )}
         </div>
         <div className="bottom flex">
           <button
@@ -697,7 +775,9 @@ function App() {
           </button>
         </div>
       </aside>
-      {page === "便利贴" ? (
+      {inBook ? (
+        <Notebook book={book} dark={appearance.dark} format={writing.format} />
+      ) : page === "便利贴" ? (
         <Notes
           notes={planner.notes}
           style={appearance.noteStyle}
@@ -837,6 +917,12 @@ function App() {
           )}
         </main>
       )}
+      {book.pending > 0 && (
+        <button className="pendingDoc control" onClick={() => book.open(false)}>
+          打开待处理文件（{book.pending}）
+        </button>
+      )}
+      {book.dialog && <NotebookDialog book={book} />}
       {draft && (
         <Editor
           {...{

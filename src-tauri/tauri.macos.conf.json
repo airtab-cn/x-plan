@@ -4,6 +4,7 @@
       {
         "title": "X-Plan",
         "transparent": true,
+        "dragDropEnabled": false,
         "width": 1360,
         "height": 900,
         "minWidth": 900,
@@ -19,6 +20,9 @@
     ]
   },
   "bundle": {
+    "fileAssociations": [
+      { "ext": ["md"], "contentTypes": ["net.daringfireball.markdown"], "role": "Editor", "rank": "Alternate", "name": "Markdown" }
+    ],
     "targets": [
       "app",
       "dmg"

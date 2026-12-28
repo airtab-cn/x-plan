@@ -95,7 +95,38 @@ impl Default for Appearance {
 }
 
 #[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Writing {
+    pub format: Format,
+    pub mode: DisplayMode,
+}
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
+    #[default]
+    Rte,
+    Md,
+}
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DisplayMode {
+    Edit,
+    Split,
+    #[default]
+    Preview,
+}
+impl Default for Writing {
+    fn default() -> Self {
+        Self {
+            format: Format::Rte,
+            mode: DisplayMode::Preview,
+        }
+    }
+}
+#[derive(Serialize, Deserialize)]
 pub struct Planner {
+    #[serde(default)]
+    pub writing: Writing,
     version: u8,
     #[serde(default)]
     appearance: Appearance,
@@ -120,6 +151,7 @@ impl Default for Planner {
             .collect();
         Self {
             version: 1,
+            writing: Writing::default(),
             appearance: Appearance::default(),
             lists,
             items: vec![],
